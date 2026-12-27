@@ -1,0 +1,166 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Computers do not have one memory; they have a hierarchy, from tiny, extremely fast registers inside the processor to large, slower storage drives.
+- Cache (L1, L2, and L3) is small, fast memory close to the CPU that keeps copies of data the processor is likely to need again.
+- RAM is the main working memory where running programs and their data live; it is volatile, so its contents disappear when power is lost.
+- ROM and modern flash firmware store instructions that must survive power loss, such as the UEFI firmware that starts the computer.
+- The hierarchy works because programs show locality: they tend to reuse recent data and data stored nearby.
+
+</Callout>
+
+Edit a document in Berlin, a photo in Nairobi, or a simulation in Singapore, and the same choreography happens millions of times per second: the processor asks for instructions and data, and memory must deliver them fast enough to keep it busy. No single technology can be huge, cheap, permanent, and as fast as the processor. So designers stack several kinds of memory in a hierarchy, each layer trading size and cost against speed.
+
+This Compiler Academy guide explains the hierarchy top to bottom — registers, cache, RAM, and ROM — why cache exists, where firmware lives, what volatile means, and how much RAM you need.
+
+## The memory hierarchy pyramid
+
+Picture a pyramid. At the narrow top sit the processor's registers: a few dozen storage slots, each holding one value, accessible in a single clock cycle. Below them come the cache levels, then main memory (RAM), then solid-state or hard-disk storage at the wide base. As you descend, three things change together: capacity grows enormously, cost per byte falls, and access time — latency — increases.
+
+| Level | Typical size | Typical latency | Volatile? |
+| --- | --- | --- | --- |
+| Registers | Dozens of values | About 1 cycle | Yes |
+| L1 cache | Tens of kilobytes per core | A few cycles | Yes |
+| L2 cache | Hundreds of kilobytes to a few megabytes per core | Roughly 10–20 cycles | Yes |
+| L3 cache | Several to tens of megabytes, shared | Roughly 30–50 cycles | Yes |
+| RAM (DDR) | 8–64 gigabytes in typical PCs | Roughly 60–100 nanoseconds | Yes |
+| NVMe SSD storage | Hundreds of gigabytes to terabytes | Tens of microseconds | No |
+| Hard disk (HDD) | Terabytes | Several milliseconds | No |
+
+These are orders of magnitude, not promises for any specific machine. Each step down is roughly an order of magnitude larger and slower. A processor waiting for RAM on every instruction would spend most of its life idle; one waiting for a disk would be unusable. The hierarchy keeps the data needed now near the top.
+
+<Callout title="Fast, large, cheap: pick two" tone="green">
+Memory technology forces a trade-off. The fastest memory is small and expensive per byte; the cheapest per byte is slow. The hierarchy combines both, giving the illusion of memory that is nearly as fast as cache and nearly as large as storage.
+</Callout>
+
+## Registers: the processor's own notepad
+
+Registers are storage locations built directly into the CPU. When a program adds two numbers, those numbers must be in registers; when it compares values or follows a branch, registers hold the operands and the result. A modern 64-bit processor has a modest set of general-purpose registers plus wider vector registers for parallel arithmetic, along with special registers such as the program counter, which tracks the next instruction.
+
+Programmers rarely manage registers directly; compilers allocate variables to them and spill the rest to memory. Keeping hot values in registers avoids trips to cache and RAM entirely. Registers are volatile and tiny, but nothing is faster, because nothing sits closer to the arithmetic units.
+
+## Cache: L1, L2, and L3
+
+Cache is small, fast memory between registers and RAM holding copies of recently used data. The processor checks it first: a hit arrives in a few cycles; a miss fetches from the next level down and keeps a copy for reuse.
+
+### The three levels
+
+L1 is smallest and fastest, split into instruction and data caches, private to each core, typically tens of kilobytes. L2 is larger, usually unified, and still private per core in most designs. L3 is larger again and shared among cores, which also helps cores exchange data. Exact sizes vary widely between phone, laptop, desktop, and server chips.
+
+### Cache lines and why layout matters
+
+Cache fetches fixed-size blocks called cache lines, commonly 64 bytes, not single bytes. Read one value and its neighbours arrive too. Programs walking arrays sequentially run fast; programs jumping randomly through large structures miss almost every time. Two algorithms with equal operation counts can therefore differ hugely in real speed.
+
+
+## RAM: the main working memory
+
+RAM stands for random-access memory: any location can be read or written in roughly the same time, unlike a tape or a spinning disk where position matters. In modern computers RAM is dynamic RAM (DRAM), organised on removable modules in desktops and many laptops, or soldered to the board in phones and thin laptops. Current generations include DDR4 and DDR5 in PCs, and LPDDR variants designed for lower power in mobile devices. Each generation raises bandwidth — how much data can move per second — which matters increasingly as processors gain cores.
+
+Everything actively running lives in RAM: the operating system, open applications, browser tabs, and the document you are editing. Launching a program loads it from storage into RAM. When RAM fills, the operating system moves less-used pages to storage — swapping or paging — and performance falls off a cliff. A machine that stutters with many tabs open usually suffers memory pressure, not a slow processor.
+
+RAM is volatile: it needs continuous power, and DRAM cells even need periodic refreshing while powered. Shut the machine down or lose power, and RAM's contents vanish. That is why unsaved work is lost in a crash, and why saving means copying data from RAM to non-volatile storage.
+
+<Callout title="Memory versus storage" tone="orange">
+In everyday speech, people say "memory" for both RAM and storage, which causes endless confusion when buying computers. RAM is short-term working space, measured in gigabytes, that empties at shutdown. Storage is long-term keeping space, measured in hundreds of gigabytes or terabytes, that persists. A machine can have plenty of one and too little of the other.
+</Callout>
+
+## ROM and firmware: memory that remembers
+
+ROM originally meant read-only memory: chips whose contents were fixed at manufacture and could not be changed. Classic ROM held the start-up code that woke the machine and loaded the operating system. Modern computers rarely use true read-only chips for this; instead they use flash memory, which is non-volatile like ROM but rewritable under controlled conditions. The word ROM survives in everyday language, and in terms such as a phone's "ROM", but the underlying technology has moved on.
+
+The key resident is firmware: on modern PCs, UEFI firmware on a flash chip on the motherboard. At power-on the processor executes it; it initialises hardware, checks memory, finds a bootable device, and hands control to the operating system's boot loader. Phones, routers, and cars run firmware from flash likewise. Updates fix bugs and security flaws, but a failed update can prevent starting, so they are applied carefully, often with a backup copy in reserve.
+
+EEPROM and flash variants store settings; mask ROM still appears in embedded products whose contents never change. The common thread is non-volatility: contents remain without power, ready for the next start.
+
+## Volatile versus non-volatile
+
+The distinction is simple to state and central to how computers behave. Volatile memory — registers, cache, and RAM — loses its contents without power. Non-volatile memory — flash firmware, SSDs, hard disks — retains contents indefinitely without power.
+
+Volatile memory is fast and endlessly rewritable, ideal for work in progress. Non-volatile storage keeps programs, files, and firmware permanently, but is slower, and flash wears gradually with writes. Systems constantly move data between the two: loading into RAM to work, writing back to storage to keep. That line explains why saving matters, and why sleep resumes quickly (RAM stayed powered) while hibernation takes longer (RAM was written to storage).
+
+## Locality: why the hierarchy works
+
+Caching would be useless if programs accessed memory at random. They do not. Two patterns, together called locality of reference, make the hierarchy succeed. Temporal locality means data used recently is likely to be used again soon: loop variables, the current paragraph of a document, the top of a stack. Spatial locality means data near recently used data is likely to be needed: the next element of an array, the next instruction in sequence.
+
+Because of locality, a small cache captures most accesses, and a well-behaved program rarely waits for RAM. Memory layout therefore matters in serious software: grouping fields used together and processing arrays in order raise the hit rate. Hardware prefetchers also guess what comes next and fetch it early.
+
+## How much RAM do you need?
+
+There is no universal number, but there are sensible bands for typical use, and the honest test is whether your workload swaps. For light use — web browsing, documents, email, video calls — 8 gigabytes can suffice, though it leaves little headroom and many new machines start at 16. For general productivity, multitasking, and mainstream gaming, 16 gigabytes is a comfortable baseline in current PCs. Heavy work — large photo and video editing, virtual machines, big software builds, data analysis, or many containers — benefits from 32 gigabytes or more. Servers and specialist workstations go far beyond that.
+
+More RAM than you use does not add speed; too little causes swapping and dramatic slowdowns. Configuration matters too: two matched modules in dual-channel mode give more bandwidth than one module of equal capacity, and integrated graphics share system RAM. Check motherboard support before upgrading — soldered memory in many laptops and all phones cannot be upgraded at all.
+
+
+## A realistic example
+
+A student edits a document with dozens of browser tabs open, a video call running, and music streaming. The current page sits largely in cache and RAM; unused tabs may be compressed or paged to the SSD; call audio buffers cycle through cache. Firmware finished its work at boot. With enough RAM, switching tasks feels instant. Without it, every switch reads from storage, the call stutters, and the processor mostly waits on memory.
+
+## Common mistakes
+
+Common errors: confusing RAM with storage when buying; assuming more RAM always means more speed; comparing processors by clock speed while ignoring cache and bandwidth; interrupting a firmware update, which can leave a device unbootable; and blaming the CPU for swapping slowdowns when memory capacity was the cure.
+
+**Advantages of the hierarchy**
+
+- Near-cache speed for most accesses, near-storage capacity overall
+- Each layer uses the technology best suited to its role
+- Locality in real programs makes small caches highly effective
+- Non-volatile layers keep firmware and files safe without power
+
+**Trade-offs**
+
+- Complexity: coherence, paging, and prefetching are intricate machinery
+- Performance cliffs when data stops fitting in a layer
+- Volatile layers lose work instantly when power fails
+- Soldered RAM removes upgrade options on many modern devices
+
+## Conclusion
+
+Registers, cache, RAM, and ROM are cooperating layers, not competitors. Registers serve immediate arithmetic, cache bridges the speed gap to RAM through locality, RAM is the volatile workspace where programs live, and flash firmware remembers how to start the machine without power. See the pyramid, and specifications make sense: each describes a layer, and a fast computer keeps needed data near the top.
+
+## Frequently asked questions
+
+### What is the difference between RAM and ROM?
+
+RAM is volatile working memory that holds running programs and data and empties when power is lost. ROM, in modern form flash firmware, is non-volatile and holds start-up instructions and settings that must persist. RAM is large and constantly rewritten; firmware storage is comparatively small and updated rarely.
+
+### Why is cache so much smaller than RAM?
+
+Because fast memory is expensive and power-hungry per byte. Cache uses SRAM cells that are quick but bulky, while RAM uses denser DRAM. A cache the size of RAM would be enormous and costly, and locality means a small cache already captures most accesses.
+
+### Is cache part of the CPU?
+
+Yes. L1 and L2 caches are built into each processor core, and L3 is on the same chip, shared between cores. That physical closeness is exactly why cache is fast: signals travel millimetres, not centimetres across a motherboard.
+
+### Does clearing RAM make a computer faster?
+
+Generally no. Operating systems manage RAM well, using spare capacity to cache files, and "cleaner" utilities often force useful data out, causing slower reloads. Closing genuinely heavy applications helps; ritual clearing does not.
+
+### What happens to RAM contents in sleep mode?
+
+In sleep, RAM remains powered in a low-power self-refresh state, so work resumes almost instantly. In hibernation, RAM's contents are written to storage and power is cut entirely, so resuming takes longer but uses no battery.
+
+### Can firmware be updated, if it is in ROM?
+
+Yes, because modern firmware lives in rewritable flash rather than true read-only chips. Updates fix bugs and security issues, but they must complete without interruption, since corrupted firmware can prevent the device from starting.
+
+## Further reading
+
+- Memory hierarchy overview: https://en.wikipedia.org/wiki/Memory_hierarchy
+- CPU cache in depth: https://en.wikipedia.org/wiki/CPU_cache
+- Random-access memory: https://en.wikipedia.org/wiki/Random-access_memory
+- Read-only memory and its descendants: https://en.wikipedia.org/wiki/Read-only_memory
+- Locality of reference: https://en.wikipedia.org/wiki/Locality_of_reference
+- UEFI specifications: https://uefi.org/specifications
+
+## Free tools to try
+
+- [Speed Test](https://meridianparagon.com/speed-test) — Measure your internet connection speed in the browser.
+- [Website Status Checker](https://meridianparagon.com/website-status-checker) — Check whether a website is up or down.
+- [Text Diff](https://meridianparagon.com/text-diff) — Compare two blocks of text and highlight the differences.
+- [Remove Duplicate Lines](https://meridianparagon.com/remove-duplicate-lines) — Clean a list by removing repeated lines.
+- [Whitespace Cleaner](https://meridianparagon.com/whitespace-cleaner) — Trim and normalise extra spaces and blank lines in text.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

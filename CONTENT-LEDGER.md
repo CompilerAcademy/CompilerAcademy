@@ -58,7 +58,12 @@ Project: Boss's original Next.js + MDX design (original v1.5.0), restored 2026-1
 | 9 | 2026-12-26 | programming-languages-compiled-vs-interpreted | Programming Languages Explained: Compiled vs Interpreted | Programming | 2,297 | written (batch 1) |
 | 10 | 2026-12-27 | cloud-computing-explained-iaas-paas-saas | Cloud Computing Explained: IaaS, PaaS, and SaaS | Cloud Computing | 2,399 | written (batch 1) |
 
-Progress: **10 / 1,000**.
+| 11 | 2026-12-28 | binary-hexadecimal-how-computers-count | Binary, Hexadecimal, and How Computers Count | Computer Fundamentals | 2,298 | written (batch 2) |
+| 12 | 2026-12-28 | how-ssds-hard-drives-store-data | How SSDs and Hard Drives Store Your Data | Computer Fundamentals | 2,350 | written (batch 2) |
+| 13 | 2026-12-28 | ram-vs-rom-vs-cache-memory-hierarchy | RAM vs ROM vs Cache: The Memory Hierarchy | Computer Fundamentals | 2,365 | written (batch 2) |
+| 14 | 2026-12-28 | what-is-gpu-vs-cpu | What Is a GPU and How Is It Different from a CPU? | Computer Fundamentals | 2,393 | written (batch 2) |
+
+Progress: **14 / 1,000**.
 
 ## Tool-link rotation state
 
@@ -70,16 +75,22 @@ Progress: **10 / 1,000**.
   bcrypt-generator, asn-lookup, cidr-calculator, basic-auth-header-generator,
   broken-link-checker, image-compressor, background-remover, password-generator,
   password-strength-checker, qr-code-scanner, merge-pdf, compress-pdf.
+- Batch 2 used: binary-hex-text-converter, sha-hash-generator, uuid-generator,
+  html-entity-encoder, barcode-generator, compress-image-to-kb, split-pdf,
+  extract-pdf-pages, organize-pdf, pdf-to-text, speed-test, website-status-checker,
+  text-diff, remove-duplicate-lines, whitespace-cleaner, image-editor, photo-filters,
+  gradient-maker, palette-generator, video-compressor. Each post has its own distinct
+  generated hero image (Boss's rule, 2026-12-28).
 - Next batches: prefer related tools not used in the previous batch; when a category's
   related pool is exhausted, restart its cycle. Never link interest/APR/loan calculators.
 
 ## Next 100 topics (claim in order; state: planned)
 
 ### Computer Fundamentals (11–20)
-11. Binary, Hexadecimal, and How Computers Count
-12. How SSDs and Hard Drives Store Your Data
-13. RAM vs ROM vs Cache: The Memory Hierarchy
-14. What Is a GPU and How Is It Different from a CPU?
+11. Binary, Hexadecimal, and How Computers Count — done (batch 2, 2026-12-28)
+12. How SSDs and Hard Drives Store Your Data — done (batch 2, 2026-12-28)
+13. RAM vs ROM vs Cache: The Memory Hierarchy — done (batch 2, 2026-12-28)
+14. What Is a GPU and How Is It Different from a CPU? — done (batch 2, 2026-12-28)
 15. Motherboards Explained: Chipsets, Buses, and Slots
 16. How Touchscreens and Displays Work (LCD vs OLED)
 17. USB, HDMI, and Thunderbolt: Ports and Cables Explained

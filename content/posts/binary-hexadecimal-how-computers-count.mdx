@@ -1,0 +1,157 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Computers store and process everything — numbers, text, images, sound — as patterns of bits, each bit being either 0 or 1.
+- Binary is counting in base 2, decimal is base 10, and hexadecimal (hex) is base 16; all three can represent exactly the same values.
+- Hex is popular because one hex digit stands for exactly four bits, so long binary strings become short and readable.
+- Negative whole numbers are usually stored in two's complement form, and decimal fractions are stored approximately using floating-point formats such as IEEE 754.
+- You meet hex every day in colour codes, MAC addresses, memory addresses, hashes, and identifiers, and text itself is numbers underneath through ASCII and Unicode.
+
+</Callout>
+
+Every photo on your phone, every message you send, and every line of this article is, at the lowest level, a long pattern of zeros and ones. Inside a computer chip, billions of tiny electronic switches are either on or off, and all information is encoded using those two states. Understanding how computers count — in binary, and in its close companion hexadecimal — explains memory sizes, colour codes, network addresses, character encoding, and even why a program sometimes insists that 0.1 + 0.2 is not exactly 0.3. This Compiler Academy guide covers bits and bytes, the three bases you will meet most often, converting between them, negative and fractional numbers, and where hex appears in real systems.
+
+## Bits and bytes: the atoms of information
+
+A **bit** (short for binary digit) is the smallest unit of information in computing: a single value that is either 0 or 1. Physically, a bit might be a transistor that is conducting or not, or a charge stored in a memory cell. Two-state devices are used because they are reliable: a circuit only has to distinguish "clearly on" from "clearly off," even when noise and heat blur exact voltages. A chip with ten distinct voltage levels for decimal digits would be far more fragile.
+
+Eight bits make a **byte**, the standard unit for memory and file sizes. A byte can represent 2⁸ = 256 different patterns, values 0 to 255. Larger units follow: a kilobyte is 1,000 bytes in the decimal system used by storage manufacturers, while operating systems have traditionally counted in powers of two, where 1,024 bytes (2¹⁰) form what is more precisely called a kibibyte. This dual counting is why a drive advertised as 500 GB may appear smaller in your file manager — two different rulers, neither exactly lying.
+
+<Callout title="Why two states win" tone="green">
+Binary is not used because computers are simple; it is used because two-state signals are robust. A switch that is clearly on or clearly off survives noise and heat far better than a device that must hold one of ten precise levels. Reliability, multiplied by billions of transistors, beats familiarity.
+</Callout>
+
+## Place value: how counting systems work
+
+You already know the core idea from decimal counting. In base 10, each position is worth ten times the one to its right: 472 means 4 × 100 + 7 × 10 + 2 × 1. There are ten digit symbols, 0–9, and when a position fills up, you carry into the next.
+
+Binary uses the same place-value idea with base 2. There are two symbols, 0 and 1, and each position is worth twice the one to its right: 1, 2, 4, 8, 16, 32. So binary 101101 means 32 + 8 + 4 + 1 = 45 in decimal. Counting runs 0, 1, 10, 11, 100, 101 — the same carry rule, with a smaller base.
+
+Hexadecimal (**hex**) uses base 16, borrowing the letters A–F for values ten to fifteen. Each position is worth sixteen times the one to its right, so hex 2F means 2 × 16 + 15 = 47. Hex is often written with a `0x` prefix (`0x2F`), just as binary sometimes takes `0b`.
+
+| Decimal | Binary | Hexadecimal |
+| --- | --- | --- |
+| 0 | 0000 | 0 |
+| 1 | 0001 | 1 |
+| 2 | 0010 | 2 |
+| 3 | 0011 | 3 |
+| 4 | 0100 | 4 |
+| 5 | 0101 | 5 |
+| 6 | 0110 | 6 |
+| 7 | 0111 | 7 |
+| 8 | 1000 | 8 |
+| 9 | 1001 | 9 |
+| 10 | 1010 | A |
+| 11 | 1011 | B |
+| 12 | 1100 | C |
+| 13 | 1101 | D |
+| 14 | 1110 | E |
+| 15 | 1111 | F |
+
+Four bits produce exactly sixteen combinations, 0 to 15 — precisely one hex digit. That neat fit is why hex exists in computing. A byte is exactly two hex digits: 11111111 is FF, and 10100101 is A5. Programmers use hex because it is compact; the computer underneath still works in binary.
+
+## Converting between bases
+
+Binary to decimal is adding place values: 11001010 = 128 + 64 + 8 + 2 = 202.
+
+Decimal to binary uses repeated division by two. For 45: 45 ÷ 2 = 22 remainder 1; 22 ÷ 2 = 11 r0; 11 ÷ 2 = 5 r1; 5 ÷ 2 = 2 r1; 2 ÷ 2 = 1 r0; 1 ÷ 2 = 0 r1. Reading remainders last-to-first gives 101101. The same method works for any base — for hex divide by 16, so 47 ÷ 16 = 2 remainder 15 (F), giving 2F.
+
+Binary to hex needs no arithmetic: split into groups of four bits from the right and replace each group with its hex digit. Binary 101101111100 splits into 1011 0111 1100 = B, 7, C, so `0xB7C`. Reverse it by expanding each hex digit into four bits: `0x3A` = 0011 1010.
+
+Sanity check: the largest value in n bits is 2ⁿ − 1, so 8 bits top out at 255 (FF) and 16 bits at 65,535 (FFFF).
+
+## Negative numbers: two's complement
+
+Computers must handle negative numbers too. The standard solution is **two's complement**, used by virtually all modern processors for signed integers. In an 8-bit signed byte, patterns starting with 0 represent 0 to 127, and patterns starting with 1 represent −128 to −1.
+
+To negate a number, invert all the bits and add one. Five in 8 bits is 00000101; inverting gives 11111010, plus one gives 11111011 — that is −5. Ordinary binary addition then just works: 5 + (−5) = 1 00000000, and discarding the carry beyond eight bits leaves zero. Subtraction becomes addition of a negative, so no special circuitry is needed.
+
+Two consequences matter. The range is asymmetric (−128 to 127), because zero takes one non-negative pattern. And overflow is silent: adding 1 to 127 in 8-bit signed arithmetic wraps to −128 with no error unless the program checks. Many real bugs trace back to fixed-width integers wrapping unexpectedly, so choosing a wide enough type (32-bit or 64-bit) is a basic defensive habit.
+
+## Fractions: floating point in brief
+
+Decimal fractions such as 3.14 are stored using **floating-point** representation, most commonly the IEEE 754 standard. Like scientific notation, a number is stored as a sign, a mantissa (significant digits), and an exponent scaling it by a power of two. A 32-bit float uses 1 sign bit, 8 exponent bits, and 23 mantissa bits; a 64-bit double, the default in most languages, uses 1, 11, and 52.
+
+Because scaling is by powers of two, many tidy decimals have no exact binary form — just as 1/3 has no exact decimal form. The value 0.1 is an endless repeating binary fraction, rounded to the nearest double, which is why 0.1 + 0.2 often equals 0.30000000000000004. That is not a bug but the price of fitting an infinite number line into 64 bits. Never compare floats for exact equality, and never use them for money — use integer minor units or a decimal type.
+
+## Where hexadecimal shows up in real life
+
+Once you recognise hex, you see it everywhere. Web **colour codes** are three hex bytes: `#FF5733` means red 255, green 87, blue 51. **MAC addresses** are six bytes as hex pairs, such as `3C:7A:9F:12:BE:04`. **Memory addresses** in debuggers are hex because it keeps byte-aligned addresses short. **Hashes** such as SHA-256 are displayed in hex (64 characters for 256 bits), and **UUIDs** are 128 bits written as hex groups. The data is always binary; hex is the human-friendly spelling.
+
+## Text is numbers too: ASCII and Unicode
+
+Letters are numbers too. **ASCII** assigns each character a number from 0 to 127: A is 65, a is 97, the digit character 0 is 48 — English letters, digits, and punctuation in seven bits. **Unicode** extends this to over a million code points, covering Bengali, Arabic, Chinese, emoji, and more. Its common encoding, UTF-8, stores ASCII characters in one byte exactly as ASCII did and uses two to four bytes for others, so old ASCII text is already valid UTF-8. Garbled characters on a page usually mean text encoded one way was read another — numbers with the wrong codebook.
+
+## Common mistakes
+
+First, reading binary or hex as decimal: binary 10 is two, hex 10 is sixteen — hence prefixes like `0x` and `0b`. Second, grouping bits from the left for hex; groups of four count from the right. Third, assuming a byte holds 256 as a value — it holds 256 patterns, 0 to 255. Fourth, forgetting signed ranges: 200 in a signed 8-bit variable wraps negative. Fifth, treating floats as exact. Finally, confusing bits and bytes: a 100 megabit-per-second connection delivers at most 12.5 megabytes per second.
+
+**Advantages of understanding bases**
+
+- Memory dumps, colour codes, and addresses become readable instead of mysterious
+- File sizes, bandwidth, and storage figures make sense, including the GB versus GiB gap
+- Overflow, rounding, and encoding bugs become predictable rather than surprising
+- Low-level topics — networking, cryptography, embedded systems — open up
+
+**Trade-offs**
+
+- Binary strings are long and error-prone for humans to read directly
+- Fixed-width integers wrap silently when they overflow
+- Floating-point fractions are approximations, never exact for most decimals
+- Multiple encodings for text can garble characters when mixed up
+
+<Callout title="A pocket reference" tone="green">
+One hex digit = four bits. One byte = eight bits = two hex digits, values 0–255 (00–FF). Signed 8-bit range is −128 to 127. Group binary in fours from the right to get hex. Keep those four facts and most number-system questions solve themselves.
+</Callout>
+
+## A realistic example
+
+Suppose you inspect a designer's colour, a network device, and a database record in one afternoon. The colour `#2E86AB` splits into red 0x2E = 46, green 0x86 = 134, blue 0xAB = 171. The router lists a MAC address whose first bytes identify the manufacturer. The record carries a UUID you can paste into a search box because hex is compact and unambiguous. In each case the computer stores bits, groups them into bytes, and shows you hex so your eyes can keep up.
+
+## Conclusion
+
+Computers count in binary because two-state switches are reliable, group bits into bytes, and show humans hex because one digit maps onto four bits. Place value works the same in bases 2, 10, and 16; conversions are mechanical; two's complement makes negatives add correctly; floating point trades exactness for range; text is numbers through ASCII and Unicode. Master this and a whole layer of computing stops being magic and becomes arithmetic you can check.
+
+## Frequently asked questions
+
+### Why do computers use binary instead of decimal?
+
+Because electronic switches have two reliable states, on and off. Distinguishing two voltage levels is robust against noise and heat, while ten precise levels would be fragile. Binary hardware is simpler, faster, and far more dependable at billions of transistors per chip.
+
+### What is the difference between a bit and a byte?
+
+A bit is a single 0 or 1. A byte is eight bits grouped together, giving 256 possible patterns, values 0 to 255. Memory and file sizes are measured in bytes; network speeds are usually quoted in bits per second, so divide by eight to compare.
+
+### Why is hexadecimal used so often in programming?
+
+Because one hex digit represents exactly four bits, and two hex digits represent a whole byte. Hex is a compact, exact shorthand for binary: converting between them is simple grouping, with no arithmetic and no rounding.
+
+### How are negative numbers stored?
+
+Usually in two's complement form: invert the bits of the positive value and add one. In 8 bits, −5 is stored as 11111011, and the signed range is −128 to 127. Ordinary binary addition then works for both positive and negative values.
+
+### Why does 0.1 + 0.2 not equal exactly 0.3 in many programs?
+
+Because decimal fractions like 0.1 have no exact binary representation, so floating-point formats such as IEEE 754 store the nearest approximation. Adding two approximations can land slightly off the tidy decimal answer. Use integers or decimal types when exactness matters, such as with money.
+
+## Further reading
+
+- Binary number overview: https://en.wikipedia.org/wiki/Binary_number
+- Hexadecimal overview: https://en.wikipedia.org/wiki/Hexadecimal
+- Two's complement explained: https://en.wikipedia.org/wiki/Two%27s_complement
+- IEEE 754 floating-point standard: https://en.wikipedia.org/wiki/IEEE_754
+- Unicode standard: https://www.unicode.org/standard/standard.html
+- CSS hex colours on MDN: https://developer.mozilla.org/en-US/docs/Web/CSS/hex-color
+
+## Free tools to try
+
+- [Binary Hex Text Converter](https://meridianparagon.com/binary-hex-text-converter) — Convert between binary, hexadecimal, and plain text instantly.
+- [SHA Hash Generator](https://meridianparagon.com/sha-hash-generator) — Generate SHA hash fingerprints and see them written in hexadecimal.
+- [UUID Generator](https://meridianparagon.com/uuid-generator) — Create unique identifiers written as groups of hex digits.
+- [HTML Entity Encoder](https://meridianparagon.com/html-entity-encoder) — Encode characters as HTML entities using their numeric code points.
+- [Barcode Generator](https://meridianparagon.com/barcode-generator) — Turn numbers and text into scannable barcodes online.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

@@ -1,0 +1,149 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A CPU is built for a small number of complex, sequential tasks; a GPU is built for a huge number of simple, parallel tasks.
+- Modern CPUs have a handful to a few dozen powerful cores, while GPUs have thousands of smaller cores grouped for throughput.
+- GPUs render graphics through a pipeline of vertex processing, rasterisation, shading, and output, using dedicated video memory (VRAM).
+- Integrated graphics share the CPU package and system memory; discrete graphics cards have their own chip, VRAM, and cooling.
+- The same parallel design makes GPUs essential for gaming, 3D work, video editing, scientific computing, and training AI models.
+
+</Callout>
+
+Every image on your screen — a game world in Seoul, a video call in Berlin, a spreadsheet in Nairobi, a 3D model in São Paulo — is drawn by a graphics processing unit, or GPU. Yet the program deciding what to draw, responding to your keyboard, and running the operating system is mostly the work of the central processing unit, or CPU. The two chips sit side by side in almost every computer, but they are designed around opposite ideas. Understanding that difference explains why games need graphics cards, why AI training runs on GPUs, and why a faster GPU does not automatically make every program faster.
+
+This guide explains what a GPU is, how it differs from a CPU, how it draws a frame, and whether you need a powerful one.
+
+## What a CPU is optimised for
+
+A CPU is a general-purpose processor. It fetches instructions, predicts which way branches will go, reorders work to keep its pipelines busy, and uses large caches to keep frequently used data close. Modern desktop and laptop CPUs typically have between four and a few dozen cores, and each core is sophisticated: it can run an operating system, compile code, handle unpredictable logic, and switch between tasks in microseconds.
+
+That sophistication is optimised for latency — finishing one chain of dependent steps as quickly as possible. Most everyday software is full of such dependencies: opening files, parsing documents, running business logic, and coordinating input and output. The CPU is the conductor of the whole system.
+
+## What a GPU is optimised for
+
+A GPU takes the opposite approach. Instead of a few complex cores, it contains thousands of smaller, simpler cores organised into groups. Each core is less capable on its own, with smaller caches and simpler control logic, but together they can perform the same operation on enormous amounts of data at once. This is called data parallelism: one instruction applied to many pieces of data simultaneously.
+
+Graphics is naturally parallel. A single frame at 1920 × 1080 resolution contains over two million pixels, and the colour of each pixel can usually be calculated independently of its neighbours. A 3D scene may contain millions of triangles, each transformed by the same mathematics. A CPU would process these largely one after another; a GPU spreads them across thousands of cores and finishes the whole frame in a few milliseconds. The GPU trades single-task speed for total throughput.
+
+<Callout title="The classic analogy" tone="green">
+A CPU is like a few brilliant chefs who can cook any dish quickly. A GPU is like thousands of assistants who can each do one simple step — chop this, stir that — all at the same time. For one complicated meal, call the chefs; for ten thousand identical salads, call the assistants.
+</Callout>
+
+## CPU vs GPU at a glance
+
+| Aspect | CPU | GPU |
+| --- | --- | --- |
+| Design goal | Low latency, complex sequential work | High throughput, massive parallel work |
+| Cores | A handful to a few dozen, large and complex | Thousands of smaller, simpler cores |
+| Strengths | Operating systems, logic, branching, coordination | Graphics, image processing, matrix maths, simulation |
+| Memory | System RAM, large fast caches | Dedicated VRAM on discrete cards; shared RAM when integrated |
+| Typical clock behaviour | Higher per-core speed, aggressive boosting | Lower per-core speed, far more parallel units |
+| Weakness | Slow at thousands of identical calculations | Poor at unpredictable, dependent, step-by-step logic |
+| Examples of work | Browsing, compiling, spreadsheets, game logic | Rendering frames, video effects, AI training |
+
+Neither chip is "better" in the abstract. They are specialists: a gaming PC pairs a capable CPU for game logic and the operating system with a GPU that draws every frame, and weakness in either holds the other back.
+
+## How a GPU draws a frame
+
+Rendering a 3D scene follows a pipeline. First, the CPU prepares a list of objects to draw and sends commands to the GPU. The GPU's vertex shaders transform the corners of triangles from 3D world coordinates into screen positions, applying the camera's viewpoint. Rasterisation then works out which pixels each triangle covers. Fragment shaders (also called pixel shaders) calculate the final colour of each covered pixel, taking account of textures, lighting, shadows, and materials. Finally, depth testing decides which surfaces are in front, and the finished frame is written to memory for display.
+
+A shader is simply a small program that runs on the GPU. Vertex shaders run once per corner; fragment shaders run once per pixel or fragment. Because each invocation is independent, thousands run simultaneously — exactly the pattern GPUs are built for. Modern graphics APIs such as DirectX, Vulkan, and Metal let developers control this pipeline, while game engines such as Unreal Engine and Unity handle most of it automatically. Newer GPUs also add dedicated hardware for ray tracing, which simulates light bouncing through a scene, and for upscaling, which reconstructs a higher-resolution image from a lower-resolution render using machine learning.
+
+The frame rate you see is this pipeline repeating: at 60 frames per second, the GPU has about 16.7 milliseconds per frame. Higher resolutions and richer lighting increase the work per frame, so graphics settings trade quality against smoothness.
+
+## VRAM: the GPU's own memory
+
+Discrete graphics cards carry their own memory, called VRAM, built from fast GDDR or HBM chips sitting next to the GPU. VRAM stores textures, geometry, frame buffers, and intermediate results, and its bandwidth — how much data can move per second — is far higher than ordinary system RAM. Keeping data in VRAM matters because the GPU's thousands of cores would starve if they had to fetch everything across the slower connection to the CPU.
+
+Capacity matters too. If a game's textures and buffers do not fit in VRAM, the system must swap data in and out, causing stutter even if the GPU chip itself is fast. This is also why AI work is so hungry for VRAM: a large model's weights and intermediate values must live in GPU memory during training and inference. When people say a card "ran out of memory," they usually mean VRAM, not system RAM.
+
+## Integrated vs discrete graphics
+
+Integrated graphics are built into the CPU package, as in most Intel Core and AMD Ryzen laptop processors and Apple's M-series chips. They share system RAM, use little power, and handle office work, browsing, video playback, and light games well, keeping laptops thin and affordable.
+
+A discrete GPU is a separate chip, usually on its own card in a desktop or soldered into a gaming or workstation laptop, with its own VRAM and cooling. It consumes far more power and delivers far more performance. The choice is practical: if your work is documents, browsing, and video calls, integrated graphics are enough and a discrete card is wasted money and battery. If you play modern games, edit 4K video, render 3D scenes, or train AI models, a discrete GPU transforms what the machine can do.
+
+<Callout title="More cores is not the whole story" tone="orange">
+Comparing GPUs by core count alone misleads. Architecture, clock speed, memory bandwidth, VRAM capacity, drivers, and software support all matter, and core counts are not directly comparable between brands or generations. Look at measured performance in the actual games or applications you use.
+</Callout>
+
+## Beyond graphics: GPUs for AI and science
+
+The mathematics behind graphics — multiplying large matrices and applying the same operation to huge arrays — is also the mathematics behind machine learning. Training a neural network involves enormous numbers of matrix multiplications, all highly parallel, so GPUs became the standard hardware for AI. Frameworks such as PyTorch and TensorFlow run on GPUs through libraries that map tensor operations onto thousands of cores.
+
+NVIDIA's CUDA is the best-known platform for general-purpose GPU computing: a programming model and library ecosystem that lets developers write code for NVIDIA GPUs beyond graphics. Alternatives include AMD's ROCm and open standards such as OpenCL and SYCL. The practical lesson is that software support matters as much as hardware; a GPU is only useful for AI or scientific work if the tools you need run well on it. The same parallel strength also accelerates video encoding, weather simulation, molecular modelling, and cryptography research.
+
+## A realistic example
+
+Consider a video editor in Toronto assembling a 4K documentary. The CPU runs the editing application, manages files, and handles timeline logic. The GPU accelerates colour grading, effects, scaling, and noise reduction across every pixel of every frame, and helps encode the export. Upgrading only the CPU may still leave graded footage stuttering if the GPU is the bottleneck; upgrading only the GPU will not fix lag from an old CPU or slow storage. Checking which component is actually saturated separates a balanced upgrade from an expensive guess.
+
+## When you need a GPU — and when you do not
+
+You likely benefit from a discrete GPU if you play modern games at high settings, edit or colour-grade high-resolution video, create 3D art or animation, run CAD or engineering simulation, or train and run larger AI models locally. You probably do not need one for email, documents, spreadsheets, web browsing, streaming video, or programming most kinds of software, where a modern CPU with integrated graphics is responsive and efficient. Programmers working on machine learning are the exception: even modest local GPU access speeds up experimentation enormously.
+
+Also consider the whole system: a powerful card needs an adequate power supply, space, cooling, and a CPU that can keep it fed. In a laptop it adds weight, heat, and cost. Match the card to your resolution, frame-rate target, and applications rather than buying the strongest available.
+
+## Common mistakes
+
+The first mistake is assuming a GPU makes everything faster. Software that is sequential, branch-heavy, or limited by storage or network gains little from graphics hardware. The second is ignoring VRAM: a fast chip with too little memory stutters in texture-heavy games and cannot load large AI models. The third is bottlenecking — pairing a high-end card with a weak CPU, slow storage, or a low-resolution monitor that cannot show the extra frames. The fourth is comparing spec-sheet numbers across brands as if cores, clock speeds, and memory figures meant the same thing everywhere. Finally, people often forget drivers and software support; up-to-date drivers and well-supported libraries frequently matter as much as the silicon.
+
+**Advantages of a discrete GPU**
+
+- Massive parallel throughput for graphics, video, and AI
+- Dedicated fast VRAM for textures, frames, and models
+- Hardware ray tracing and AI upscaling on modern cards
+- Frees the CPU to run logic, the OS, and coordination
+
+**Trade-offs**
+
+- Higher cost, power draw, heat, and noise
+- Extra weight and reduced battery life in laptops
+- Useless for purely sequential or storage-bound work
+- Performance depends heavily on drivers and software support
+
+## Conclusion
+
+A CPU is a small team of powerful generalists optimised for complex, sequential decisions. A GPU is an army of simple specialists optimised for doing the same calculation on millions of data points at once. Graphics, video, simulation, and AI are parallel problems, which is why GPUs dominate them; operating systems, logic, and coordination are sequential problems, which is why CPUs still run the show. Choose hardware by the shape of your workload, keep the system balanced, and both chips will do what they were designed to do.
+
+## Frequently asked questions
+
+### Can a computer work without a GPU?
+
+It needs some form of graphics output to drive a display, but that can be integrated graphics inside the CPU rather than a separate card. Servers sometimes run with minimal or no display hardware and are managed remotely.
+
+### Why are GPUs used for AI instead of CPUs?
+
+Training neural networks is dominated by matrix multiplication over huge arrays, which is highly parallel. A GPU's thousands of cores perform far more of these operations per second than a CPU's few complex cores, and its VRAM keeps model data close to those cores.
+
+### What is VRAM and how much do I need?
+
+VRAM is the dedicated memory on a discrete graphics card, holding textures, frame buffers, and model data. Needs depend on resolution, settings, and workload: more demanding games, higher resolutions, and larger AI models all require more. If VRAM fills up, performance can drop sharply due to swapping.
+
+### What is the difference between integrated and discrete graphics?
+
+Integrated graphics live inside the CPU package and share system RAM, prioritising efficiency and cost. Discrete graphics are a separate chip with dedicated VRAM and cooling, prioritising performance at higher power and price.
+
+### Will a better GPU make my whole computer faster?
+
+Only the parts of your workload that are parallel and GPU-bound, such as games, video effects, rendering, and AI. Boot times, document work, and most everyday responsiveness depend more on the CPU, storage, and RAM.
+
+## Further reading
+
+- Wikipedia overview of graphics processing units: https://en.wikipedia.org/wiki/Graphics_processing_unit
+- NVIDIA CUDA computing platform: https://developer.nvidia.com/cuda-zone
+- Khronos Vulkan graphics API: https://www.khronos.org/vulkan/
+- Microsoft DirectX documentation: https://learn.microsoft.com/en-us/windows/win32/directx
+- Wikipedia overview of general-purpose computing on GPUs: https://en.wikipedia.org/wiki/General-purpose_computing_on_graphics_processing_units
+
+## Free tools to try
+
+- [Image Editor](https://meridianparagon.com/image-editor) — Edit and enhance images directly in your browser.
+- [Photo Filters](https://meridianparagon.com/photo-filters) — Apply creative filters and effects to your photos online.
+- [Gradient Maker](https://meridianparagon.com/gradient-maker) — Create smooth colour gradients for designs and backgrounds.
+- [Palette Generator](https://meridianparagon.com/palette-generator) — Generate harmonious colour palettes for your projects.
+- [Video Compressor](https://meridianparagon.com/video-compressor) — Reduce video file size for easier sharing and upload.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

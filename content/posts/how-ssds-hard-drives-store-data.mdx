@@ -1,0 +1,159 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A hard disk drive (HDD) stores bits as tiny magnetic regions on spinning platters, read and written by a head flying just above the surface.
+- A solid-state drive (SSD) stores bits as electric charge trapped in NAND flash memory cells, with no moving parts at all.
+- SSDs are far faster, especially for random access, and resist shocks better; HDDs still offer much cheaper capacity for large archives.
+- NAND cells wear out with repeated erasing, so SSD controllers use wear levelling, TRIM, and over-provisioning to extend life.
+- Neither technology is a backup. Every drive eventually fails, so important data needs copies on separate devices.
+
+</Callout>
+
+Every photo on your phone, every document on your laptop, and every video streamed from a data centre on another continent ultimately sits on a device that remembers bits without power. For decades that device was almost always a hard disk drive: a sealed box of spinning magnetic platters. Today most new laptops, phones, and servers use solid-state drives instead, storing the same bits as trapped electric charge in silicon chips. Understanding each explains why one boots a computer in seconds and why the other still fills data centres with archives.
+
+This guide from Compiler Academy explains how HDDs and SSDs physically store your data, how their controllers manage that storage, and how to choose between them.
+
+## Inside a hard disk drive
+
+Open an HDD — only one you never intend to use again, because dust destroys it — and you find one or more circular platters on a central spindle. The platters are aluminium or glass coated with an extremely thin magnetic layer. A motor spins them at a constant speed, commonly 5,400 or 7,200 revolutions per minute in consumer drives. An actuator arm swings across the surface carrying read/write heads, one per platter surface.
+
+The head does not touch the platter while the drive runs. Air dragged around by the spinning surface lifts it on a cushion only a few nanometres thick. To write, the head generates a tiny magnetic field that flips the magnetisation of a microscopic region of the coating, orienting it one way for a 0 and the other for a 1. To read, magnetoresistive sensors in the head detect those orientations sweeping past. Sensing regions only tens of nanometres across is why one 3.5-inch drive can hold well over twenty terabytes.
+
+Data sits in concentric tracks divided into sectors, traditionally 512 bytes and now commonly 4,096 bytes in Advanced Format drives. Finding a file therefore needs two physical motions: swinging the arm to the right track (seek time) and waiting for the right sector to rotate under the head (rotational latency). At 7,200 rpm one revolution takes about 8.3 milliseconds. This mechanical dance is why HDDs are slow at random access: thousands of small, scattered reads mean thousands of arm movements, each costing milliseconds.
+
+Two refinements matter. Conventional magnetic recording (CMR) writes tracks side by side without overlap. Shingled magnetic recording (SMR) overlaps tracks like roof shingles for extra capacity, but rewriting then requires rewriting neighbouring tracks too, so sustained writes can become very slow; SMR suits archives, not busy file servers or RAID rebuilds. Some large drives are sealed with helium, whose lower density reduces drag and allows more platters.
+
+<Callout title="Why dropping a running HDD is so dangerous" tone="orange">
+The head flies nanometres above a surface moving at high speed. A sharp knock can make it strike the platter — a head crash — gouging the magnetic coating and destroying data there. A spinning HDD is a precision mechanical instrument, not a brick.
+</Callout>
+
+## Inside a solid-state drive
+
+An SSD has no platters, motor, or arm. Its storage is NAND flash memory: arrays of cells, each a transistor designed to trap electric charge and hold it for years without power. The trapped charge shifts the voltage needed to switch the transistor on, and the drive reads a cell by sensing that threshold. Programming forces charge in; erasing removes it.
+
+How many bits each cell holds defines the flash type. Single-level cell (SLC) stores one bit per cell using two voltage levels: fast and extremely durable, but expensive. Multi-level cell (MLC) stores two bits with four levels. Triple-level cell (TLC), the mainstream consumer choice, stores three bits with eight levels. Quad-level cell (QLC) stores four bits with sixteen levels, giving cheaper capacity but slower, less wear-tolerant storage because the levels sit closer together. The pattern is consistent: more bits per cell means cheaper gigabytes, lower endurance, and lower native speed. Capacity also grows vertically through 3D NAND, stacking cells in dozens to well over two hundred layers.
+
+NAND has one awkward constraint: cells are written in units called pages, typically a few kilobytes, but erased only in much larger blocks of many pages, and a page must be erased before reuse. So the drive never overwrites in place. It writes the new version to a fresh page elsewhere and marks the old page invalid. Blocks gradually fill with valid and invalid pages, so the drive copies surviving pages elsewhere before erasing blocks for reuse. This garbage collection is why a nearly full SSD can slow down: the controller does extra copying, measured as write amplification.
+
+## The controller: the SSD's brain
+
+Because NAND cannot be managed naively, every SSD carries a controller chip running sophisticated firmware. Its central job is the flash translation layer (FTL), mapping the logical addresses your operating system sees to the physical pages holding data — a map that changes constantly yet must survive sudden power loss.
+
+Wear levelling is the controller's key longevity trick. Each erase cycle slightly damages a cell, and cells tolerate a finite number of program/erase cycles — fewer as bits per cell increase. Wear levelling spreads erases evenly across all blocks, even relocating cold data so its blocks take their turn, instead of letting frequently changed files wear out the same blocks.
+
+TRIM is the conversation between operating system and drive that keeps garbage collection efficient. When you delete a file, TRIM lets the operating system tell the SSD which blocks are free, so they can be discarded instead of preserved during garbage collection. Modern systems send TRIM automatically. A side effect: deleted files become unrecoverable very quickly — good for privacy, and one more reason backups matter.
+
+Controllers also keep spare capacity you never see, called over-provisioning, giving garbage collection room to work and replacement blocks as cells wear out. Many drives add an SLC cache, running part of the flash temporarily in fast one-bit mode to absorb write bursts — which is why huge transfers may start fast, then slow down. Some include DRAM for the address map; DRAM-less designs borrow system memory via host memory buffer (HMB).
+
+## Interfaces: SATA, NVMe, and PCIe
+
+SATA, used by HDDs and older SSDs, tops out at 6 gigabits per second, roughly 550 megabytes per second in practice — plenty for an HDD, but a bottleneck for flash.
+
+NVMe (Non-Volatile Memory Express) was designed for flash. It runs over PCI Express lanes — typically four — with many deep command queues processing requests in parallel, unlike SATA's single queue. A PCIe 3.0 NVMe drive reaches around 3,500 megabytes per second sequentially, PCIe 4.0 models around 7,000, and PCIe 5.0 models roughly double that again. But for everyday responsiveness — booting, launching applications, loading levels — the decisive SSD advantage is random-access latency: microseconds for flash versus milliseconds for a seeking arm.
+
+Form factors include 3.5-inch and 2.5-inch HDDs, 2.5-inch SATA SSDs, and M.2 sticks such as 2280. Check what your machine accepts, because an M.2 slot may support NVMe, SATA, or both.
+
+## Endurance, reliability, and lifespan
+
+SSD endurance is specified as TBW, terabytes written: the total host data the manufacturer warrants the drive to accept over its warranty. A mainstream 1 TB TLC drive is typically rated in the hundreds of terabytes — many years of ordinary use. Enterprise drives also quote DWPD, drive writes per day. QLC ratings are lower, fine for read-heavy storage, poor for constant heavy writing.
+
+HDDs do not wear from writing the same way, but bearings, motors, and heads can fail. Both technologies report SMART health data, and both can fail with little warning. Flash cells slowly leak charge when stored unpowered, so an SSD in a drawer is a poor archive; HDDs kept cool and dry generally retain data longer unpowered. Neither should hold the only copy of anything important.
+
+| Aspect | Hard disk drive | SATA SSD | NVMe SSD |
+| --- | --- | --- | --- |
+| Storage medium | Magnetic platters | NAND flash | NAND flash |
+| Moving parts | Motor, arm, heads | None | None |
+| Sequential speed | ~100–250 MB/s | Up to ~550 MB/s | ~3,500 MB/s and up |
+| Random access | Milliseconds | Microseconds | Microseconds, lower still |
+| Shock resistance | Poor while spinning | Good | Good |
+| Noise and power | Audible, higher | Silent, low | Silent, low to moderate |
+| Cost per terabyte | Lowest | Moderate | Moderate, falling |
+| Typical role | Archives, backups, NAS | Upgrading older machines | Main drive in modern PCs |
+
+## Choosing the right drive
+
+**Put the operating system and applications on an SSD.**
+Booting and launching software depend on small random reads, so this transforms how fast a computer feels.
+
+**Use HDDs where capacity per unit of money matters.**
+Archives and backup targets holding many terabytes remain far cheaper on HDDs. Prefer CMR for frequent writing or RAID.
+
+**Match endurance to the workload.**
+Home and office use rarely threatens a TLC drive; constant recording or database work deserves higher endurance.
+
+**Check compatibility before price.**
+Confirm interface and form factor first; the fastest drive is useless if it cannot connect.
+
+**Budget for a backup, not just a drive.**
+Follow the 3-2-1 approach: three copies of important data, on two different media, with one off-site or in cloud storage. A second drive protects against failure, theft, and accidental deletion alike.
+
+## A realistic example
+
+A freelance video editor in Nairobi boots from a 2 TB NVMe SSD holding her software and current projects, so timelines scrub smoothly. Finished projects move to large CMR HDDs, and a third copy goes to an external drive at a relative's house. When an archive HDD later reports SMART warnings, she replaces it and copies data back — an inconvenience, not a catastrophe, because nothing existed in only one place.
+
+## Common mistakes
+
+Filling an SSD completely leaves garbage collection nowhere to work, so keep ten to twenty percent free. Defragmenting an SSD is pointless — flash has no seeking arm — and only consumes endurance. Buying on headline sequential speed alone ignores random performance, sustained writes, endurance, and warranty. RAID is not a backup: it survives one drive failing, not deletion, ransomware, or theft. Worst of all is keeping the only copy of irreplaceable files on any single drive.
+
+**Advantages of SSDs**
+
+- Dramatically faster booting, loading, and random access
+- Silent, shock-resistant, and power-efficient
+- Compact form factors suit thin laptops
+
+**Advantages of HDDs**
+
+- Lowest cost per terabyte at large capacities
+- Well suited to archives and backup targets
+- No write-endurance limit from erasing cells
+
+<Callout title="Speed where you feel it, capacity where you need it" tone="green">
+Most people are best served by both: an SSD for the operating system, applications, and active work, plus HDD capacity — local, network, or external — for archives and backups. The technologies complement each other.
+</Callout>
+
+## Conclusion
+
+An HDD remembers with magnetism and mechanics at the lowest cost per terabyte. An SSD remembers with trapped charge, delivering speed and silence at higher cost and finite write endurance, with NVMe removing the SATA ceiling. Choose each for what it does best, leave your SSD free space, and keep backups — the question is never whether a drive will fail, only whether its failure will matter.
+
+## Frequently asked questions
+
+### Why is an SSD so much faster than a hard drive?
+
+An HDD moves an arm and waits for platters to rotate, costing milliseconds per random access. An SSD reads flash electronically in microseconds and services many requests in parallel. That latency gap makes computers feel responsive.
+
+### What do SLC, MLC, TLC, and QLC mean?
+
+Bits per NAND cell: one, two, three, and four respectively. More bits means cheaper capacity but slower writes and lower endurance. TLC is the mainstream balance; QLC suits read-heavy drives.
+
+### What is TRIM and why does it matter?
+
+TRIM tells the SSD which blocks belong to deleted files, so they can be erased and reused instead of preserved during garbage collection. Deleted files are then usually unrecoverable almost immediately.
+
+### How long will an SSD last?
+
+For typical use, a TLC SSD's TBW rating means many years of writing. Heavy constant writing consumes endurance faster, so check TBW for recording or database work. Any drive can still fail unexpectedly.
+
+### Should I still buy a hard drive in 2026?
+
+Yes, for bulk storage: HDDs remain cheapest per terabyte for archives, NAS systems, and backups. For the operating system and applications, choose an SSD. Many systems use both.
+
+## Further reading
+
+- Wikipedia overview of hard disk drives: https://en.wikipedia.org/wiki/Hard_disk_drive
+- Wikipedia overview of solid-state drives: https://en.wikipedia.org/wiki/Solid-state_drive
+- Wikipedia overview of flash memory: https://en.wikipedia.org/wiki/Flash_memory
+- NVM Express organisation and specifications: https://nvmexpress.org/
+- Wikipedia overview of wear levelling: https://en.wikipedia.org/wiki/Wear_leveling
+
+## Free tools to try
+
+- [Compress Image To KB](https://meridianparagon.com/compress-image-to-kb) — Shrink image files to a target size in kilobytes before storing or sharing them.
+- [Split PDF](https://meridianparagon.com/split-pdf) — Split a large PDF into separate files for easier storage and sharing.
+- [Extract PDF Pages](https://meridianparagon.com/extract-pdf-pages) — Pull selected pages out of a PDF into a new document.
+- [Organize PDF](https://meridianparagon.com/organize-pdf) — Rearrange, rotate, and tidy the pages inside a PDF.
+- [PDF To Text](https://meridianparagon.com/pdf-to-text) — Convert PDF documents into plain text you can search and reuse.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

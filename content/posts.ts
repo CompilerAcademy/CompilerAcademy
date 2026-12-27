@@ -1,3 +1,7 @@
+import WhatIsGpuVsCpu from './posts/what-is-gpu-vs-cpu.mdx';
+import RamVsRomVsCacheMemoryHierarchy from './posts/ram-vs-rom-vs-cache-memory-hierarchy.mdx';
+import HowSsdsHardDrivesStoreData from './posts/how-ssds-hard-drives-store-data.mdx';
+import BinaryHexadecimalHowComputersCount from './posts/binary-hexadecimal-how-computers-count.mdx';
 import CloudComputingExplainedIaasPaasSaas from './posts/cloud-computing-explained-iaas-paas-saas.mdx';
 import HowTheInternetWorksDnsTcpIpAndHttp from './posts/how-the-internet-works-dns-tcp-ip-and-http.mdx';
 import OperatingSystemsExplainedProcessesAndMemory from './posts/operating-systems-explained-processes-and-memory.mdx';
@@ -31,12 +35,44 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    slug: "what-is-gpu-vs-cpu",
+    tags: ["gpu", "cpu", "graphics", "computer fundamentals"],
+    title: "What Is a GPU and How Is It Different from a CPU?",
+    description: "CPU vs GPU explained: serial and parallel computing, cores, shaders, VRAM, and when a graphics card is worth it.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/what-is-gpu-vs-cpu.jpg", featured: true, popular: 104, Content: WhatIsGpuVsCpu,
+  },
+  {
+    slug: "ram-vs-rom-vs-cache-memory-hierarchy",
+    tags: ["ram", "rom", "cache", "memory"],
+    title: "RAM vs ROM vs Cache: The Memory Hierarchy",
+    description: "Registers, cache, RAM, and ROM explained: the memory hierarchy, why speed and size trade off, and how much RAM you need.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/ram-vs-rom-vs-cache-memory-hierarchy.jpg", popular: 103, Content: RamVsRomVsCacheMemoryHierarchy,
+  },
+  {
+    slug: "how-ssds-hard-drives-store-data",
+    tags: ["ssd", "hard drive", "storage", "nvme"],
+    title: "How SSDs and Hard Drives Store Your Data",
+    description: "Magnetic platters vs NAND flash: how HDDs and SSDs store data, NVMe vs SATA, endurance, and choosing the right drive.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/how-ssds-hard-drives-store-data.jpg", popular: 102, Content: HowSsdsHardDrivesStoreData,
+  },
+  {
+    slug: "binary-hexadecimal-how-computers-count",
+    tags: ["binary", "hexadecimal", "bits", "computer fundamentals"],
+    title: "Binary, Hexadecimal, and How Computers Count",
+    description: "Bits, bytes, binary and hexadecimal explained with worked conversions, two's complement, and where hex appears in real systems.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/binary-hexadecimal-how-computers-count.jpg", popular: 101, Content: BinaryHexadecimalHowComputersCount,
+  },
+  {
     slug: "cloud-computing-explained-iaas-paas-saas",
     tags: ["cloud computing", "iaas", "saas"],
     title: "Cloud Computing Explained: IaaS, PaaS, and SaaS",
     description: "IaaS, PaaS, and SaaS explained with real examples, shared responsibility, costs, and how to choose the right model.",
     category: "Cloud Computing", date: "2026-12-27", readTime: 12, author: 'Compiler Academy Team',
-    authorInitials: 'CA', image: "/images/cloud-computing-explained-iaas-paas-saas.jpg", featured: true, popular: 100, Content: CloudComputingExplainedIaasPaasSaas,
+    authorInitials: 'CA', image: "/images/cloud-computing-explained-iaas-paas-saas.jpg", popular: 100, Content: CloudComputingExplainedIaasPaasSaas,
   },
   {
     slug: "how-the-internet-works-dns-tcp-ip-and-http",
