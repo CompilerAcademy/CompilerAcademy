@@ -24,24 +24,32 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      # Hero images are stored base64-encoded (*.jpg.b64) because the
-      # upload path used for this repo only carries UTF-8 text.
-      # Decode them back to real JPGs before building.
-      - name: Decode hero images
+      # Images are stored base64-encoded (*.b64) because the upload path
+      # used for this repo only carries UTF-8 text. Decode before building.
+      - name: Decode images
         run: |
-          for f in public/images/*.jpg.b64; do
-            [ -e "$f" ] || continue
+          for f in $(find public app -name '*.b64'); do
             base64 -d "$f" > "${f%.b64}"
           done
-          ls -la public/images/
-      - name: Build with Astro
-        uses: withastro/action@v3
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - name: Install Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-          package-manager: npm
-        env:
-          SITE_URL: https://compileracademy.github.io
-          BASE_PATH: /CompilerAcademy
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Build
+        run: pnpm build
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
   deploy:
     needs: build
     runs-on: ubuntu-latest
