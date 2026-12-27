@@ -1,0 +1,136 @@
+---
+title: "Cloud Computing Explained: IaaS, PaaS, and SaaS"
+description: "IaaS, PaaS, and SaaS explained with real examples, shared responsibility, costs, and how to choose the right model."
+pubDate: 2026-12-27
+category: "Cloud Computing"
+tags: ["cloud computing", "iaas", "saas"]
+heroImage: "/images/cloud-computing-explained-iaas-paas-saas.jpg"
+heroAlt: "Layered cloud infrastructure showing servers, platforms, and software applications stacked together"
+draft: false
+---
+
+import KeyTakeaways from '../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../components/mdx/Callout.astro';
+import Steps from '../../components/mdx/Steps.astro';
+import Step from '../../components/mdx/Step.astro';
+import ComparisonTable from '../../components/mdx/ComparisonTable.astro';
+import ProsCons from '../../components/mdx/ProsCons.astro';
+import FAQ from '../../components/mdx/FAQ.astro';
+import ToolLinks from '../../components/mdx/ToolLinks.astro';
+import AuthorBox from '../../components/mdx/AuthorBox.astro';
+import Disclaimer from '../../components/mdx/Disclaimer.astro';
+
+<KeyTakeaways items={["Cloud computing means renting computing resources over the internet instead of buying and running your own hardware.", "IaaS rents virtual servers, storage, and networks; you manage the operating system and everything above it.", "PaaS rents a platform for building and deploying applications; the provider manages servers, runtime, and scaling plumbing.", "SaaS rents finished software over the internet, from email to accounting, with nothing to install or maintain.", "The right model balances control, speed, cost, and responsibility — and most organisations use all three at once."]} />
+
+A decade ago, launching a global online service meant buying servers, renting space in a data centre, and hiring people to keep the machines alive. Today, a two-person startup in Lisbon, a retailer in Mumbai, a university in Cape Town, and a logistics firm in Dhaka can all rent world-class infrastructure by the hour, deploy software in minutes, and run their email, documents, and accounting entirely in a browser. That shift is cloud computing, and its three classic service models — IaaS, PaaS, and SaaS — describe how much of the stack you rent and how much you still manage yourself.
+
+This guide from Compiler Academy explains each model with concrete examples, the shared responsibility that comes with it, the real costs and risks, and how to choose sensibly instead of following fashion.
+
+## What cloud computing actually is
+
+The United States National Institute of Standards and Technology (NIST) defines cloud computing by five characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, and measured service. In plain language: you provision resources yourself through a console or API, reach them over the internet from anywhere, share vast pooled infrastructure with other customers while remaining isolated from them, scale up and down quickly as demand changes, and pay for what you use.
+
+Underneath, cloud providers run enormous data centres filled with commodity servers. Virtualisation software carves physical machines into virtual machines; containers package applications with their dependencies; and layers of automation handle provisioning, networking, storage replication, and failure recovery. Regions and availability zones spread this infrastructure across continents, so an application can run close to its users and survive the loss of an entire building. The magic is not that computers disappeared — it is that someone else operates them at a scale and reliability few organisations could match alone.
+
+<Callout type="note" title="The cloud is other people's computers — well-run ones">
+The old joke is technically true and practically misleading. What you rent is not just hardware but power, cooling, physical security, networking, redundancy, and round-the-clock operations, spread across facilities on several continents.
+</Callout>
+
+## IaaS: infrastructure as a service
+
+Infrastructure as a Service rents the raw building blocks: virtual machines, block and object storage, virtual networks, load balancers, and firewalls. Amazon EC2, Microsoft Azure Virtual Machines, and Google Compute Engine are the canonical examples. You choose the machine size, install the operating system, patch it, configure security, and deploy your software. The provider guarantees the underlying hardware, power, and network; everything from the operating system upward is yours.
+
+IaaS suits workloads that need control: custom software with unusual requirements, migrating existing servers with minimal change (often called lift and shift), high-performance computing, or applications with strict performance tuning. It is also the model where mistakes are most fully yours. An unpatched server, an open storage bucket, or a forgotten test machine running all year are your responsibility and your bill. Teams choosing IaaS need genuine systems administration skills, or they will recreate the problems of a server room with a monthly invoice attached.
+
+## PaaS: platform as a service
+
+Platform as a Service removes the server management layer. You bring code; the platform builds it, deploys it, scales it, and keeps the runtime patched. Examples include Google App Engine, Azure App Service, AWS Elastic Beanstalk, and developer platforms such as Heroku and Render. Managed databases, queues, and caches often sit alongside as platform services, so a small team can assemble a production system without administering a single machine.
+
+PaaS is ideal for web applications and APIs where speed of delivery matters more than infrastructure control. Developers push code and get HTTPS, scaling, logs, and rollbacks as features. The trade-offs are constraints and lock-in: the platform supports certain languages and patterns, deep customisation may be impossible, and moving away later can require rework. Pricing can also surprise at scale, since convenience is billed per request, per instance, or per resource in ways that reward understanding the meter.
+
+Serverless computing, such as AWS Lambda, Azure Functions, and Google Cloud Functions, is often described as the far end of PaaS: you deploy individual functions that run in response to events, scale to zero when idle, and are billed per invocation. It is excellent for bursty, event-driven work and awkward for long-running or stateful processes. Containers and Kubernetes sit between IaaS and PaaS, offering portability and control at the cost of operational complexity that managed Kubernetes services partly absorb.
+
+## SaaS: software as a service
+
+Software as a Service rents finished applications over the internet. Email and documents (Google Workspace, Microsoft 365), customer relationship management (Salesforce), accounting, human resources, video meetings, design tools, and thousands of specialised products are SaaS. You sign up, configure settings, add users, and work; the provider handles servers, updates, backups, and security of the application itself. Access from any device with a browser is the norm, and collaboration features — several people editing one document across continents — are native rather than bolted on.
+
+SaaS is usually the right default for standard business functions. Building your own email system or CRM in 2026 is rarely a competitive advantage. The considerations are subscription costs that accumulate across many tools, data portability if you leave, compliance requirements for sensitive data, and dependence on the provider's reliability and roadmap. A sensible organisation keeps an inventory of its SaaS subscriptions, reviews who has access, and ensures exports and backups exist for data it cannot afford to lose.
+
+| Aspect | IaaS | PaaS | SaaS |
+| --- | --- | --- | --- |
+| You rent | Virtual servers, storage, networks | Runtime platform for your code | Finished applications |
+| Provider manages | Hardware, facilities, virtualisation | Servers, operating system, runtime, scaling | Everything, including the application |
+| You manage | OS, patching, security, software, data | Code, configuration, data | Users, settings, your data |
+| Examples | EC2, Azure VMs, Compute Engine | App Engine, Azure App Service, Heroku | Microsoft 365, Google Workspace, Salesforce |
+| Best for | Control, migration, custom workloads | Fast app delivery by small teams | Standard business functions |
+| Main risk | Operational burden and misconfiguration | Platform constraints and lock-in | Subscription sprawl and data dependence |
+
+## Shared responsibility and security
+
+Every cloud model divides responsibility between provider and customer, and misunderstanding that line causes real breaches. The provider secures the physical facilities and the layers it manages. You secure your data, your user accounts, your access permissions, and — in IaaS — your operating systems and applications. The most common cloud security failures are not exotic attacks on providers; they are customer misconfigurations: storage left public, credentials committed to code repositories, administrator accounts without two-factor authentication, and permissions granted far more broadly than needed.
+
+Good practice is consistent across models. Use strong identity management with least-privilege permissions and multi-factor authentication. Encrypt data in transit and at rest, which providers make straightforward. Log and monitor activity. Automate configuration so environments are reproducible and reviewable. Test backups by restoring them. None of this is optional because the word cloud is involved; it is the customer's half of the bargain, and providers publish detailed guidance for exactly this reason.
+
+<Callout type="warning" title="Public by accident">
+Before launching anything in the cloud, verify what is reachable from the internet. Databases and storage buckets should be private by default, and any exception should be deliberate, documented, and reviewed. Most headline cloud leaks were configuration choices, not provider failures.
+</Callout>
+
+## Costs: elasticity cuts both ways
+
+Cloud pricing replaces large upfront capital spending with ongoing operating costs, which helps cash flow and lets small teams start tiny. Pay-as-you-go also means waste is billed faithfully: oversized machines, idle resources, forgotten snapshots, and data transfer fees accumulate quietly. Mature cloud users practise cost management — right-sizing instances, using reserved or committed-use discounts for steady workloads, scheduling non-production environments to switch off overnight, tagging resources by team, and alerting on unusual spend. The cheapest architecture is usually the simplest one that meets the need, and SaaS or PaaS often beats IaaS on total cost once staff time is counted honestly.
+
+There is also an environmental dimension. Large providers operate efficient facilities and increasingly purchase renewable energy, so moving a workload from an ageing office server room to a modern region can reduce emissions. At the same time, effortless scaling can encourage wasteful architectures. Efficiency — using only the resources the work requires — serves both the budget and the planet.
+
+## Choosing the right model
+
+<Steps>
+<Step title="Ask whether the function is standard">
+Email, documents, accounting, and CRM are solved problems. Default to SaaS and spend your engineering effort where you are genuinely different.
+</Step>
+<Step title="Ask how much control you truly need">
+If a managed platform can run your application, PaaS or serverless will usually deliver faster with less operational burden than virtual machines.
+</Step>
+<Step title="Reserve IaaS for real requirements">
+Custom kernels, unusual networking, strict performance tuning, or migrating legacy systems justify IaaS — and the staffing to run it safely.
+</Step>
+<Step title="Check data, compliance, and exit">
+Confirm where data is stored, which regulations apply, how you export everything, and what leaving would cost in time and money. Decide this before you depend on the service.
+</Step>
+<Step title="Start small and measure">
+Launch with the smallest viable setup, monitor performance and cost with real usage, and scale deliberately. Elasticity rewards those who measure.
+</Step>
+</Steps>
+
+## Common mistakes
+
+The first mistake is lifting an on-premises design into the cloud unchanged, then being surprised that it costs more and scales no better; cloud benefits come from using managed services and elasticity, not from renting a virtual replica of the old server room. The second is ignoring identity: one leaked administrator credential can compromise everything, so multi-factor authentication and least privilege are foundational. The third is having no exit or backup plan for SaaS data, discovered only during an outage, a dispute, or a price rise. The fourth is choosing the most complex option — self-managed Kubernetes for a five-page website — because it is fashionable. Complexity is a cost paid daily in attention and incidents.
+
+<ProsCons pros={["Start in minutes without buying hardware", "Scale up for peaks and down to save money", "Global regions put applications near users", "Managed services remove whole categories of maintenance"]} cons={["Pay-as-you-go bills punish waste and inattention", "Misconfiguration remains the customer's risk", "Lock-in grows with proprietary services", "Dependence on provider reliability and pricing"]} />
+
+<Callout type="tip" title="Most organisations use all three">
+A typical company runs SaaS for email and documents, PaaS or serverless for its customer-facing application, and some IaaS for a specialised workload. The models are layers to combine, not teams to join.
+</Callout>
+
+## A realistic example
+
+Consider a growing online education provider serving students across Asia, Europe, and Africa. Email, documents, and video meetings run on SaaS. The learning platform itself is a web application on a PaaS with a managed database, scaling automatically during enrolment peaks and exam weeks. Video processing, which is compute-heavy and bursty, runs as serverless functions or short-lived IaaS machines that exist only while transcoding. Backups replicate to another region. The team is small, so every layer they do not manage is time returned to teaching and product. That is the cloud value proposition stated honestly: not magic, but leverage.
+
+## Conclusion
+
+IaaS rents raw infrastructure and leaves you in control — and responsible. PaaS rents a platform so your team can focus on code. SaaS rents finished software so you can focus on work. Understanding where provider responsibility ends and yours begins, watching the meter, and matching each workload to the simplest model that fits will serve you better than any vendor slogan. The cloud rewards clarity about what you need; it quietly bills confusion.
+
+<FAQ items={[{q: "What is the simplest difference between IaaS, PaaS, and SaaS?", a: "IaaS rents virtual infrastructure you manage from the operating system up. PaaS rents a platform that runs your code. SaaS rents finished software you simply use. Control decreases and convenience increases along that sequence."}, {q: "Is the cloud cheaper than owning servers?", a: "It can be, especially for variable workloads and small teams, because you avoid upfront hardware and pay only for usage. Steady, predictable, large workloads sometimes cost less on owned or committed capacity. Total cost must include staff time, not just invoices."}, {q: "Who is responsible for security in the cloud?", a: "Both parties. The provider secures facilities and the layers it manages; you secure your accounts, permissions, configuration, and data — plus operating systems and applications in IaaS. Most breaches come from customer misconfiguration."}, {q: "What is serverless computing?", a: "A model where you deploy functions that run in response to events, scale automatically, and are billed per use, with no servers for you to manage. It suits bursty, event-driven work and is a natural extension of PaaS."}, {q: "How do I avoid cloud lock-in?", a: "Prefer standard technologies such as containers, SQL databases, and open formats; keep data exportable; document your architecture; and weigh convenience against portability for each proprietary service you adopt."}]} />
+
+## Further reading
+
+- NIST definition of cloud computing: https://csrc.nist.gov/pubs/sp/800/145/final
+- AWS shared responsibility model: https://aws.amazon.com/compliance/shared-responsibility-model/
+- Microsoft Azure cloud concepts: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/
+- Google Cloud architecture framework: https://cloud.google.com/architecture/framework
+- Wikipedia overview of cloud computing: https://en.wikipedia.org/wiki/Cloud_computing
+
+<ToolLinks tools={[{name:"CIDR Calculator",url:"https://meridianparagon.com/cidr-calculator",blurb:"Calculate IP ranges and subnet sizes for cloud networks."},{name:"API Tester",url:"https://meridianparagon.com/api-tester",blurb:"Test cloud APIs and inspect responses from your browser."},{name:"Cron Expression Generator",url:"https://meridianparagon.com/cron-expression-generator",blurb:"Build cron schedules for backups and automated cloud jobs."},{name:"Merge PDF",url:"https://meridianparagon.com/merge-pdf",blurb:"Combine PDF documents into a single file online."},{name:"Compress PDF",url:"https://meridianparagon.com/compress-pdf",blurb:"Reduce PDF file size for storage and sharing."}]} />
+
+<AuthorBox />
+
+<Disclaimer />

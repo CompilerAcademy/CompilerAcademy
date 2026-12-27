@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config";
+import { withBase } from "../lib/utils";
+---
+<BaseLayout title="About" description={`About ${siteConfig.siteName} — clear computer science and technology guides for an international audience.`}>
+  <section class="narrow page-head">
+    <p class="eyebrow">About</p>
+    <h1>About {siteConfig.siteName}</h1>
+  </section>
+  <section class="narrow prose">
+    <p>{siteConfig.siteName} explains computer science and technology in plain English for readers everywhere — students, software builders, IT professionals, and anyone who wants to understand the tools they use every day.</p>
+    <h2>What we cover</h2>
+    <ul>
+      <li><strong>Computer science fundamentals</strong> — algorithms, data structures, operating systems, and how computers actually work.</li>
+      <li><strong>Programming and software</strong> — languages, tools, best practices, and step-by-step how-tos.</li>
+      <li><strong>The internet and networking</strong> — how the web, DNS, APIs, and cloud services fit together.</li>
+      <li><strong>Artificial intelligence</strong> — what modern AI can and cannot do, explained without hype.</li>
+      <li><strong>Security and privacy</strong> — practical ways to protect your accounts, devices, and data.</li>
+      <li><strong>Everyday technology</strong> — hardware, gadgets, and the software decisions that affect daily life.</li>
+    </ul>
+    <h2>How we write</h2>
+    <p>Every guide is researched, structured with clear headings and examples, and written to be useful to an international audience. Where a free tool can help you apply what you have learned, we link to it.</p>
+    <h2>Free tools</h2>
+    <p>{siteConfig.siteName} is part of the Meridian family. Our sister site, <a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">Meridian Paragon ({siteConfig.meridianParagonUrl})</a>, offers hundreds of free browser-based tools — from JSON formatters and password generators to PDF and image utilities.</p>
+    <p>Questions or suggestions? <a href={withBase("/contact")}>Get in touch</a>.</p>
+  </section>
+</BaseLayout>

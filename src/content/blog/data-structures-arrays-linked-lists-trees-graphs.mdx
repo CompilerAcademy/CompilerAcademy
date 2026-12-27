@@ -1,0 +1,143 @@
+---
+title: "Data Structures Explained: Arrays, Linked Lists, Trees, and Graphs"
+description: "Arrays, linked lists, trees, and graphs compared: how each stores data, what it costs, and when to choose which."
+pubDate: 2026-12-25
+category: "Algorithms & Data Structures"
+tags: ["data structures", "arrays", "trees", "graphs"]
+heroImage: "/images/data-structures-arrays-linked-lists-trees-graphs.jpg"
+heroAlt: "Diagram showing an array, a linked list, a branching tree, and a network graph side by side"
+draft: false
+---
+
+import KeyTakeaways from '../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../components/mdx/Callout.astro';
+import Steps from '../../components/mdx/Steps.astro';
+import Step from '../../components/mdx/Step.astro';
+import ComparisonTable from '../../components/mdx/ComparisonTable.astro';
+import ProsCons from '../../components/mdx/ProsCons.astro';
+import FAQ from '../../components/mdx/FAQ.astro';
+import ToolLinks from '../../components/mdx/ToolLinks.astro';
+import AuthorBox from '../../components/mdx/AuthorBox.astro';
+import Disclaimer from '../../components/mdx/Disclaimer.astro';
+
+<KeyTakeaways items={["A data structure is a way of organising data so that the operations you need most are fast and simple.", "Arrays give instant access by position and excellent cache behaviour, but inserting in the middle means shifting elements.", "Linked lists insert and remove at known positions cheaply, but finding an item requires walking from the start.", "Trees model hierarchies and keep search fast when balanced; graphs model networks of relationships.", "Choosing well means matching the structure to your access pattern, not memorising a league table."]} />
+
+Every program stores data, and how it stores that data quietly decides what the program can do quickly and what it will struggle with. A music app in Mexico City keeping a playlist, a logistics firm in Rotterdam tracking delivery routes, a school in Kuala Lumpur organising class hierarchies, and a social platform connecting friends across continents all face the same underlying question: what shape should the data take in memory? Data structures are the answers engineers have developed to that question. This guide explains the four families every learner meets first — arrays, linked lists, trees, and graphs — with honest trade-offs and practical guidance on choosing between them.
+
+## Why structure matters
+
+Data rarely sits still. Programs insert, delete, search, sort, and traverse. A structure that makes one operation trivial may make another expensive. An array makes reading the thousandth element instant but inserting at the front costly. A linked list reverses that bargain. Neither is better in the abstract; each is better for a pattern of use.
+
+Think of physical storage. Books on a numbered shelf can be grabbed by position immediately, but squeezing a new book into the middle means shifting others. Papers in a chain of labelled envelopes, each pointing to the next, accept insertions anywhere once you are holding the right envelope, but finding a particular paper means following the chain. Filing cabinets with nested folders form a tree. A map of cities and roads forms a graph. The analogies are imperfect, yet they capture the essential trade-offs.
+
+<Callout type="note" title="Algorithms and structures are partners">
+An algorithm's speed often depends on the structure beneath it. Binary search needs an array-like structure with fast access to the middle; the same idea on a linked list loses its advantage because reaching the middle requires walking. Design them together.
+</Callout>
+
+## Arrays: data in a row
+
+An array stores elements in contiguous memory, one after another, each occupying the same size slot for a given type. Because the start address and element size are known, the address of any element can be calculated directly: start plus index multiplied by element size. That arithmetic is why array access by index is O(1), constant time, regardless of array length.
+
+Contiguity brings a second, less visible benefit: cache friendliness. When the CPU reads one element, nearby elements arrive in the same cache line, so scanning an array in order is extremely fast on modern hardware. Many performance surprises trace back to this effect. A theoretically elegant structure that scatters data across memory can lose to a plain array that keeps data together.
+
+The weaknesses follow from the same design. Inserting or deleting in the middle requires shifting every following element. Growing beyond capacity requires allocating a larger block and copying. Dynamic arrays — lists in Python, ArrayList in Java, vectors in C++ — hide the copying by over-allocating and doubling capacity when needed, giving amortised constant-time appends. Appending to the end is cheap; inserting at the front of a large array remains expensive.
+
+Arrays suit ordered collections read by position, numeric data processed in bulk, image pixels, time series, and any workload dominated by scanning. Most everyday programming lists are dynamic arrays under the hood, and they are an excellent default.
+
+## Linked lists: data in a chain
+
+A linked list stores each element in a node containing the value and a reference to the next node. In a doubly linked list, each node also references the previous node. Nodes can live anywhere in memory; the references stitch them into order.
+
+Insertion and deletion are cheap once you hold the relevant node: adjust a couple of references and the chain is updated, with no shifting. That makes linked lists attractive for queues, undo histories, and structures where elements are frequently added or removed at known positions. Operating systems and runtimes use linked lists internally for free-memory tracking and task queues.
+
+The costs are equally clear. There is no direct access by index; reaching the thousandth element means following a thousand references. Nodes scattered in memory defeat cache prefetching, so traversal is slower than array scanning even when the operation counts look similar. Each node also carries reference overhead, which matters when elements are small.
+
+<Callout type="tip" title="The honest modern verdict">
+In application code, a dynamic array or a double-ended queue structure usually beats a hand-written linked list, even for many insertions, thanks to cache behaviour. Linked lists remain essential to understand, and they shine inside systems code and when node identity and splicing matter.
+</Callout>
+
+## Stacks and queues: discipline on top of structure
+
+Two important structures are really rules for access. A stack is last-in, first-out: push items on top, pop them off in reverse order. Function calls, undo operations, and expression evaluation use stacks. A queue is first-in, first-out: items join at the back and leave from the front, like a line at a ticket counter. Print jobs, message processing, and breadth-first search use queues. Both can be built on arrays or linked lists; the discipline, not the storage, defines them. A deque allows adding and removing at both ends and is a versatile building block in many standard libraries.
+
+## Trees: data in a hierarchy
+
+A tree organises nodes into parent-child relationships with a single root and no cycles. File systems are trees: folders contain folders and files. Organisation charts, family trees, document object models in browsers, and category menus are trees. Each node may have many children, or, in a binary tree, at most two: left and right.
+
+### Binary search trees
+
+A binary search tree adds an ordering rule: values in the left subtree are smaller than the node, values in the right subtree are larger. Searching then resembles binary search: compare, go left or right, repeat. If the tree stays balanced — roughly equal depth on both sides — search, insertion, and deletion each cost O(log n). If items arrive in sorted order and no balancing occurs, the tree degenerates into a chain and operations degrade to O(n). Self-balancing variants such as AVL trees and red-black trees rotate nodes to maintain balance, guaranteeing logarithmic performance. Databases and file systems use B-trees, a wider variant whose nodes hold many keys, matching the block sizes of storage devices.
+
+### Heaps and tries
+
+A heap is a tree with a weaker rule: each parent is larger (or smaller) than its children, without fully sorting siblings. That is enough to retrieve the maximum or minimum quickly, making heaps ideal for priority queues: scheduling the most urgent task, merging sorted streams, or finding top results. A trie stores strings character by character along shared prefixes, enabling fast prefix lookup for autocomplete, dictionaries, and routing tables. Each tree variant trades generality for speed at a specific job.
+
+<Steps>
+<Step title="Identify the relationship in your data">
+Is it a sequence, a hierarchy, or a network? Sequences point to arrays or lists, hierarchies to trees, networks to graphs.
+</Step>
+<Step title="List your frequent operations">
+Searching by key, inserting in the middle, scanning in order, finding the maximum — write down what happens often and what is rare.
+</Step>
+<Step title="Check the growth behaviour">
+Estimate costs with Big O for your frequent operations at realistic sizes, including memory overhead and cache effects.
+</Step>
+<Step title="Prefer the standard library">
+Tested implementations of lists, maps, sets, heaps, and deques beat hand-rolled versions in reliability. Build custom structures only for measured needs.
+</Step>
+</Steps>
+
+## Graphs: data as a network
+
+A graph consists of vertices (nodes) connected by edges. Edges may be directed, like one-way streets or follow relationships, or undirected, like friendships or two-way roads. Edges may carry weights, such as distance, cost, or time. Graphs model road networks, flight routes, social connections, web page links, dependency chains in software builds, and recommendation systems.
+
+Two representations dominate. An adjacency list stores, for each vertex, the list of its neighbours; it is memory-efficient for sparse graphs where each node connects to few others, which describes most real networks. An adjacency matrix stores a grid marking every possible connection; it answers whether an edge exists in constant time but uses memory proportional to the square of the vertex count, so it suits only small or dense graphs.
+
+Core graph algorithms include breadth-first search, which explores level by level using a queue and finds shortest paths in unweighted graphs; depth-first search, which plunges along a path using a stack or recursion and suits tasks such as cycle detection and topological ordering; and Dijkstra's algorithm, which finds shortest paths in graphs with non-negative weights using a priority queue. A transit app finding the fastest route across London, a delivery planner optimising stops around Nairobi, and a build tool ordering compilation steps all run these ideas.
+
+<Callout type="warning" title="Graphs can surprise you with scale">
+A social graph with a million users each following a hundred accounts holds a hundred million edges. Algorithms that compare all pairs of vertices become infeasible long before storage runs out. Always estimate vertices and edges before choosing a method.
+</Callout>
+
+## Comparing the four families
+
+<ComparisonTable headers={["Structure", "Access by position", "Search by value", "Insert / delete", "Memory character"]} rows={[["Array", "O(1)", "O(n), or O(log n) if sorted", "Shifting in the middle; cheap at the end", "Compact, cache-friendly"], ["Linked list", "O(n) walk", "O(n)", "O(1) at a known node", "Reference overhead, scattered"], ["Balanced search tree", "Not positional", "O(log n)", "O(log n)", "Moderate overhead, ordered"], ["Hash table", "Not positional", "Near O(1) average by key", "Near O(1) average", "Extra space for buckets"], ["Graph (adjacency list)", "By vertex", "Traversal depends on edges", "Adding edges is cheap", "Proportional to vertices plus edges"]]} />
+
+Hash tables deserve mention alongside the four families because they solve the most common lookup problem: find a value by key. They offer near-constant average operations at the cost of extra memory and no inherent ordering. When you need both fast lookup and sorted order, a balanced tree or a sorted array with binary search may serve better. When you need relationships and paths, only a graph expresses the problem naturally.
+
+<ProsCons pros={["Arrays: fastest scanning, minimal overhead, simple and predictable", "Trees: ordered data with guaranteed logarithmic operations when balanced", "Graphs: the natural model for routes, networks, and dependencies"]} cons={["Linked lists: slow traversal and cache behaviour in application code", "Unbalanced trees degrade into chains without balancing logic", "Graph algorithms can explode in cost as edges multiply"]} />
+
+## A worked example: building a course platform
+
+Consider an online learning platform serving students internationally. The catalogue of courses is a list scanned and filtered often: a dynamic array fits. Each course contains modules containing lessons: a tree mirrors that hierarchy and supports navigation. Prerequisites between courses form a directed graph, and topological ordering ensures learners meet foundations before advanced topics. A leaderboard needs the top scores quickly: a heap or a sorted structure serves. Enrolment lookup by student identifier uses a hash table. One product, five structures, each chosen for its access pattern. That is data-structure thinking in practice: not loyalty to a favourite, but fit for the job.
+
+## Common mistakes
+
+**Choosing by habit.** Reaching for the same structure everywhere ignores differing access patterns. A few minutes listing frequent operations prevents expensive rewrites.
+
+**Ignoring constants and cache.** Big O hides factors that dominate at moderate sizes. Contiguous arrays often beat pointer-chasing structures even when theory suggests parity.
+
+**Letting trees unbalance.** Inserting sorted data into a naive binary search tree creates a chain. Use balanced implementations from libraries.
+
+**Storing everything as nested lists.** Deeply nested, untyped structures become hard to validate and query. Model entities clearly, then choose structures for access.
+
+**Forgetting deletion and growth.** Structures must handle removal, resizing, and duplicate keys according to clear rules. Decide those rules early.
+
+## Conclusion
+
+Arrays, linked lists, trees, and graphs are not exam trivia; they are the shapes data takes in real systems, from playlists to planet-scale networks. Arrays excel at position and scanning, linked lists at splicing, trees at hierarchy and ordered search, and graphs at relationships and paths. Match the structure to the operations you perform most, respect memory and cache behaviour, and lean on standard libraries. Do that, and your programs will stay responsive as data grows — the quiet hallmark of well-engineered software. Readers who want to keep building these skills will find Compiler Academy returning to these foundations throughout its guides.
+
+<FAQ items={[{q: "Should beginners learn linked lists if arrays are usually faster?", a: "Yes. Linked lists teach references, node thinking, and insertion trade-offs, and they appear inside operating systems, runtimes, and interview questions. Understanding them also explains why arrays win in many application cases."}, {q: "When is a tree better than a hash table?", a: "When you need ordered traversal, range queries, or nearest-value lookups. Hash tables find exact keys quickly but do not maintain order."}, {q: "What makes a graph directed or weighted?", a: "Directed edges have a direction, like one-way streets. Weighted edges carry a number such as distance or cost, which path-finding algorithms use to choose the best route."}, {q: "Why do balanced trees matter?", a: "Balance keeps depth logarithmic, so search and updates stay fast. Without balancing, sorted insertions can degenerate a tree into a slow chain."}, {q: "Which structure should I default to?", a: "A dynamic array for sequences and a hash table for key lookup cover most everyday needs. Add trees, heaps, or graphs when ordering, priority, or relationships demand them."}]} />
+
+## Further reading
+
+- [Data structure — Wikipedia](https://en.wikipedia.org/wiki/Data_structure)
+- [Binary search tree — Wikipedia](https://en.wikipedia.org/wiki/Binary_search_tree)
+- [Graph (abstract data type) — Wikipedia](https://en.wikipedia.org/wiki/Graph_(abstract_data_type))
+- [Array — MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array)
+
+<ToolLinks tools={[{name: "JSON Formatter", url: "https://meridianparagon.com/json-formatter", blurb: "Format nested JSON so tree-like data structures are easy to inspect."}, {name: "JSON Diff", url: "https://meridianparagon.com/json-diff", blurb: "Compare two JSON documents and see exactly what changed."}, {name: "Base64 Encoder", url: "https://meridianparagon.com/base64-encoder", blurb: "Encode and decode Base64 text in your browser."}, {name: "API Tester", url: "https://meridianparagon.com/api-tester", blurb: "Send test requests to APIs and inspect the responses."}, {name: "Cron Expression Generator", url: "https://meridianparagon.com/cron-expression-generator", blurb: "Build cron schedules for recurring jobs without memorising syntax."}]} />
+
+<AuthorBox />
+
+<Disclaimer />

@@ -1,0 +1,74 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import { siteConfig } from "../config";
+import { slugify, withBase } from "../lib/utils";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const [featured, ...rest] = posts;
+const latest = rest.slice(0, 6);
+const categories = [...new Map(posts.map((p) => [p.data.category, posts.filter((x) => x.data.category === p.data.category).length])).entries()]
+  .sort((a, b) => b[1] - a[1]);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: siteConfig.siteName,
+  description: siteConfig.description,
+  url: siteConfig.siteUrl,
+};
+---
+<BaseLayout jsonLd={jsonLd}>
+  <section class="container hero">
+    <p class="eyebrow">Computer Science · Software · The Internet · AI</p>
+    <h1>{siteConfig.siteName}</h1>
+    <p class="lead">{siteConfig.tagline} In-depth, practical guides — no jargon walls, no fluff — for students, builders, and the simply curious, wherever you are in the world.</p>
+    <div class="hero-actions">
+      <a class="btn" href={withBase("/blog")}>Read the latest articles</a>
+      <a class="btn secondary" href={withBase("/topics")}>Browse topics</a>
+      <a class="btn secondary" href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">Free Tools at Meridian Paragon</a>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="featured-heading">
+    <div class="section-head">
+      <h2 id="featured-heading">Featured article</h2>
+      <a href={withBase("/blog")}>All articles →</a>
+    </div>
+    {featured ? <PostCard post={featured} featured /> : <p class="empty-note">Our first articles are on the way — check back soon.</p>}
+  </section>
+
+  {latest.length > 0 && (
+    <section class="container section" aria-labelledby="latest-heading">
+      <div class="section-head"><h2 id="latest-heading">Latest articles</h2></div>
+      <div class="card-grid">{latest.map((post) => <PostCard post={post} />)}</div>
+    </section>
+  )}
+
+  <section class="container section" aria-labelledby="topics-heading">
+    <div class="section-head">
+      <h2 id="topics-heading">Explore by topic</h2>
+      <a href={withBase("/topics")}>All topics →</a>
+    </div>
+    {categories.length > 0 ? (
+      <div class="topic-grid">
+        {categories.map(([category, count]) => (
+          <article class="topic-card">
+            <h3><a href={withBase(`/topics/${slugify(category)}`)}>{category}</a></h3>
+            <p class="muted">{count} {count === 1 ? "article" : "articles"}</p>
+          </article>
+        ))}
+      </div>
+    ) : <p class="empty-note">Topics will appear here as articles are published.</p>}
+  </section>
+
+  <section class="container">
+    <div class="cta-band">
+      <h2>Need a quick tool while you learn?</h2>
+      <p>Meridian Paragon offers hundreds of free online tools — formatters, converters, PDF and image tools, generators, and more. No sign-up, right in your browser.</p>
+      <p><a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">{siteConfig.meridianParagonUrl}</a></p>
+      <a class="btn" href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">Explore free tools</a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+import { siteConfig } from "../config";
+import { withBase } from "../lib/utils";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href={withBase("/")}>
+        <span class="brand-mark" aria-hidden="true">M</span><span>{siteConfig.siteName}</span>
+      </a>
+      <p class="muted">{siteConfig.tagline}</p>
+      <p>
+        Free online tools:
+        <a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">{siteConfig.meridianParagonUrl}</a>
+      </p>
+    </div>
+    <nav aria-label="Explore">
+      <h3>Explore</h3>
+      <ul>
+        <li><a href={withBase("/blog")}>All articles</a></li>
+        <li><a href={withBase("/topics")}>Topics</a></li>
+        <li><a href={withBase("/about")}>About</a></li>
+        <li><a href={withBase("/contact")}>Contact</a></li>
+        <li><a href={withBase("/rss.xml")}>RSS feed</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h3>Legal</h3>
+      <ul>
+        <li><a href={withBase("/privacy-policy")}>Privacy Policy</a></li>
+        <li><a href={withBase("/terms")}>Terms of Use</a></li>
+        <li><a href={withBase("/disclaimer")}>Disclaimer</a></li>
+        <li><a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">Meridian Paragon — Free Tools</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {year} {siteConfig.siteName}. All rights reserved.</span>
+    <span>Part of the Meridian family · <a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">meridianparagon.com</a></span>
+  </div>
+</footer>

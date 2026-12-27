@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config";
+---
+<BaseLayout title="Contact" description={`Contact ${siteConfig.siteName} with questions, corrections, or topic suggestions.`}>
+  <section class="narrow page-head">
+    <p class="eyebrow">Contact</p>
+    <h1>Contact us</h1>
+    <p class="muted">Spotted an error, have a question about an article, or want to suggest a topic? Send us a message below. We read every message and reply when we can.</p>
+  </section>
+  <section class="narrow">
+    <!-- Form UI only: wire this up to a form endpoint (e.g. Formspree, Netlify Forms,
+         or a serverless function) before launch. No email address is published here. -->
+    <form class="contact-form" id="contact-form" novalidate>
+      <label>
+        Your name
+        <input type="text" name="name" autocomplete="name" required placeholder="Jane Smith" />
+      </label>
+      <label>
+        Your email
+        <input type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
+      </label>
+      <label>
+        Subject
+        <input type="text" name="subject" required placeholder="Question about an article" />
+      </label>
+      <label>
+        Message
+        <textarea name="message" rows="6" required placeholder="How can we help?"></textarea>
+      </label>
+      <button class="btn" type="submit">Send message</button>
+      <p class="form-note" id="form-status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="form-note">Prefer free tools? Visit <a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">{siteConfig.meridianParagonUrl}</a>.</p>
+  </section>
+  <script is:inline>
+    document.getElementById("contact-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var status = document.getElementById("form-status");
+      if (!e.target.checkValidity()) {
+        status.textContent = "Please fill in every field with a valid email address.";
+        e.target.reportValidity();
+        return;
+      }
+      status.textContent = "Thanks for your message! This form is not connected yet — please check back soon.";
+    });
+  </script>
+</BaseLayout>

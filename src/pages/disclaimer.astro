@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config";
+---
+<BaseLayout title="Disclaimer" description={`Disclaimer for ${siteConfig.siteName} — educational content, accuracy, and external links.`}>
+  <section class="narrow page-head">
+    <p class="eyebrow">Legal</p>
+    <h1>Disclaimer</h1>
+    <p class="muted">Last updated: December 27, 2026</p>
+  </section>
+  <section class="narrow prose">
+    <p>The information on {siteConfig.siteName} is provided in good faith for general educational purposes only. It is not professional, legal, financial, or security advice for your specific situation.</p>
+    <h2>Accuracy</h2>
+    <p>Technology changes quickly. While we research our guides carefully, software versions, interfaces, prices, and best practices may change after publication. Always verify important details against official documentation before acting, and back up your data before following technical instructions.</p>
+    <h2>Code and instructions</h2>
+    <p>Code samples and step-by-step instructions are illustrative. Test them in a non-production environment first. We are not responsible for data loss, downtime, or other damage resulting from following instructions on this site.</p>
+    <h2>External links</h2>
+    <p>This site links to external websites, including free tools at <a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">{siteConfig.meridianParagonUrl}</a>. External content is outside our control, and links do not imply endorsement of every page on those sites.</p>
+    <h2>Affiliate and advertising disclosure</h2>
+    <p>We may display advertising and, where relevant, affiliate links. If you click such a link and make a purchase, we may earn a commission at no extra cost to you. This never changes the price you pay or our editorial conclusions.</p>
+  </section>
+</BaseLayout>

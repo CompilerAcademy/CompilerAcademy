@@ -1,0 +1,200 @@
+# Content Ledger — Compiler Academy (final name)
+
+Target: **1,000 posts**, all computer science & technology, English, international readers.
+Every post: 1,800+ words, research-level, custom MDX components, generated hero image
+(no stock/online images), exactly 5 related tool links from https://meridianparagon.com
+(verified against the live sitemap; never invent a tool URL), no interest/APR content,
+no personal email anywhere.
+
+Name lives in `src/config.ts` (`siteName`). Boss finalised the name on 2026-12-27;
+change it in that one file if it ever changes.
+
+## How to run the next batch (no duplicates)
+
+1. Read this ledger. Claim the next unclaimed topics from "Next 100 topics" below
+   (mark them `claimed` with the date before writing).
+2. Check `src/content/blog/` for existing slugs; a topic already there is done even if
+   this ledger lags.
+3. Write each post as MDX with the shared components (KeyTakeaways, Callout, Steps/Step,
+   ComparisonTable/ProsCons, FAQ, ToolLinks, AuthorBox, Disclaimer), generate a hero
+   image into `public/images/<slug>.jpg`, and end with exactly 5 verified related tools.
+4. Tool-link rotation: pick tools related to the topic first; track usage in the table
+   below so links cycle through the ~383 verified tools instead of repeating the same
+   five. `src/data/tools.ts` holds the verified list and a `pickTools` rotation helper.
+5. Run `npm run build`, verify the new pages, then update this ledger (state, slug,
+   word count, tools used) before reporting.
+
+## Topic pillars (1,000-post plan)
+
+| Pillar | Planned posts | Notes |
+| --- | ---: | --- |
+| Computer Fundamentals | 80 | CPU, memory, storage, binary, hardware |
+| Algorithms & Data Structures | 120 | searching, sorting, graphs, DP, complexity |
+| Programming | 140 | languages, paradigms, debugging, testing, Git |
+| Web Development | 120 | HTML/CSS/JS, frameworks, APIs, performance, SEO tech |
+| Operating Systems | 70 | processes, memory, filesystems, Linux, Windows, macOS |
+| Networking | 80 | TCP/IP, DNS, HTTP, Wi-Fi, VPN, protocols |
+| Databases | 70 | SQL, NoSQL, indexing, transactions, scaling |
+| Artificial Intelligence | 100 | ML, deep learning, LLMs, prompts, ethics |
+| Cybersecurity | 80 | passwords, encryption, phishing, privacy, malware |
+| Cloud Computing & DevOps | 80 | IaaS/PaaS/SaaS, containers, CI/CD, monitoring |
+| Mobile & Apps | 30 | Android, iOS, app architecture |
+| Emerging Tech & Careers | 30 | quantum, AR/VR, blockchain basics, CS careers |
+| **Total** | **1,000** | |
+
+## Published / scheduled in this project
+
+| # | Date | Slug | Title | Category | Words | State |
+| ---: | --- | --- | --- | --- | ---: | --- |
+| 1 | 2026-12-23 | how-computers-work-cpu-memory-storage | How Computers Work: CPU, Memory, and Storage Explained | Computer Fundamentals | 2,720 | written (batch 1) |
+| 2 | 2026-12-24 | algorithms-explained-searching-and-sorting | Algorithms Explained: How Searching and Sorting Really Work | Algorithms & Data Structures | 2,508 | written (batch 1) |
+| 3 | 2026-12-25 | data-structures-arrays-linked-lists-trees-graphs | Data Structures Explained: Arrays, Linked Lists, Trees, and Graphs | Algorithms & Data Structures | 2,457 | written (batch 1) |
+| 4 | 2026-12-26 | operating-systems-explained-processes-and-memory | Operating Systems Explained: Processes, Threads, and Memory | Operating Systems | 2,255 | written (batch 1) |
+| 5 | 2026-12-27 | how-the-internet-works-dns-tcp-ip-and-http | How the Internet Works: DNS, TCP/IP, and HTTP Explained | Networking | 2,253 | written (batch 1) |
+| 6 | 2026-12-23 | databases-explained-sql-nosql-and-indexes | Databases Explained: SQL, NoSQL, and How Indexes Work | Databases | 2,676 | written (batch 1) |
+| 7 | 2026-12-24 | artificial-intelligence-basics-machine-learning-explained | Artificial Intelligence Basics: How Machine Learning Really Works | Artificial Intelligence | 2,516 | written (batch 1) |
+| 8 | 2026-12-25 | cybersecurity-basics-passwords-encryption-and-phishing | Cybersecurity Basics: Passwords, Encryption, and Phishing Defence | Cybersecurity | 2,400 | written (batch 1) |
+| 9 | 2026-12-26 | programming-languages-compiled-vs-interpreted | Programming Languages Explained: Compiled vs Interpreted | Programming | 2,297 | written (batch 1) |
+| 10 | 2026-12-27 | cloud-computing-explained-iaas-paas-saas | Cloud Computing Explained: IaaS, PaaS, and SaaS | Cloud Computing | 2,399 | written (batch 1) |
+
+Progress: **10 / 1,000**.
+
+## Tool-link rotation state
+
+- Verified tool list: `src/data/tools.ts` (from https://meridianparagon.com/sitemap.xml).
+- Batch 1 used (per post, 5 each): binary-hex-text-converter, base64-encoder,
+  json-formatter, word-counter, case-converter, json-validator, code-beautifier,
+  code-diff-checker, csv-to-json, json-to-csv, json-diff, api-tester,
+  cron-expression-generator, chmod-calculator, cron-expression-explainer,
+  bcrypt-generator, asn-lookup, cidr-calculator, basic-auth-header-generator,
+  broken-link-checker, image-compressor, background-remover, password-generator,
+  password-strength-checker, qr-code-scanner, merge-pdf, compress-pdf.
+- Next batches: prefer related tools not used in the previous batch; when a category's
+  related pool is exhausted, restart its cycle. Never link interest/APR/loan calculators.
+
+## Next 100 topics (claim in order; state: planned)
+
+### Computer Fundamentals (11–20)
+11. Binary, Hexadecimal, and How Computers Count
+12. How SSDs and Hard Drives Store Your Data
+13. RAM vs ROM vs Cache: The Memory Hierarchy
+14. What Is a GPU and How Is It Different from a CPU?
+15. Motherboards Explained: Chipsets, Buses, and Slots
+16. How Touchscreens and Displays Work (LCD vs OLED)
+17. USB, HDMI, and Thunderbolt: Ports and Cables Explained
+18. How Batteries and Charging Work in Phones and Laptops
+19. Boot Process Explained: From Power Button to Desktop
+20. Virtual Memory and Swap: When RAM Runs Out
+
+### Algorithms & Data Structures (21–32)
+21. Big O Notation: Measuring Algorithm Speed
+22. Recursion Explained with Real Examples
+23. Hash Tables: How Hashing and Collisions Work
+24. Stacks and Queues: LIFO, FIFO, and Where They Are Used
+25. Binary Search Trees and Balanced Trees (AVL, Red-Black)
+26. Heaps and Priority Queues Explained
+27. Graph Traversal: BFS vs DFS
+28. Shortest Path Algorithms: Dijkstra and A*
+29. Dynamic Programming: From Fibonacci to Knapsack
+30. Greedy Algorithms: When Local Choices Win
+31. String Algorithms: Pattern Matching with KMP
+32. Sorting Compared: QuickSort, MergeSort, HeapSort, TimSort
+
+### Programming (33–46)
+33. Variables, Types, and Memory in Programming Languages
+34. Object-Oriented Programming: Classes, Inheritance, Polymorphism
+35. Functional Programming: Pure Functions and Immutability
+36. How Compilers Work: Lexing, Parsing, and Code Generation
+37. Garbage Collection: How Languages Manage Memory for You
+38. Debugging Like a Professional: A Systematic Method
+39. Git Explained: Commits, Branches, and Merges
+40. Testing Explained: Unit, Integration, and End-to-End
+41. APIs Explained: REST, JSON, and HTTP Methods
+42. Regular Expressions: A Practical Guide
+43. Python vs JavaScript vs Java: Choosing a First Language
+44. Concurrency vs Parallelism: Threads, Async, and Locks
+45. Design Patterns Every Developer Should Know
+46. Clean Code: Naming, Functions, and Refactoring
+
+### Web Development (47–58)
+47. How Browsers Render a Web Page, Step by Step
+48. HTML Semantics and Accessibility Basics
+49. CSS Layout: Flexbox vs Grid
+50. JavaScript Event Loop Explained
+51. HTTP Caching: Headers, CDNs, and Cache Busting
+52. Cookies, Sessions, and Tokens: Web Authentication
+53. Web Performance: Core Web Vitals and How to Improve Them
+54. Static Sites vs Server Rendering vs Single-Page Apps
+55. WebSockets and Real-Time Apps Explained
+56. Progressive Web Apps (PWAs) Explained
+57. Image Optimisation for the Web: Formats and Compression
+58. How Search Engines Crawl and Index Websites
+
+### Operating Systems (59–66)
+59. Linux File System and Permissions Explained
+60. Windows vs Linux vs macOS: Architecture Compared
+61. Scheduling: How the OS Shares the CPU
+62. Deadlocks and Race Conditions Explained
+63. File Systems Compared: NTFS, ext4, APFS, FAT32
+64. Virtual Machines vs Containers
+65. Device Drivers and the Kernel Explained
+66. Command Line Essentials for Every Computer User
+
+### Networking (67–76)
+67. IP Addresses and Subnetting Explained
+68. TCP vs UDP: Reliability vs Speed
+69. HTTPS and TLS: How Secure Connections Work
+70. Wi-Fi Standards: Wi-Fi 5, 6, 6E, and 7 Compared
+71. VPNs Explained: What They Do and Do Not Protect
+72. Routers, Switches, and Modems: Who Does What
+73. NAT, Port Forwarding, and Why Your IP Is Private
+74. Email Protocols: SMTP, IMAP, and POP3
+75. CDNs Explained: Bringing Content Closer to Users
+76. IPv4 vs IPv6: Why the Internet Is Changing Addresses
+
+### Databases (77–84)
+77. SQL Joins Explained with Examples
+78. Database Normalisation: 1NF to BCNF
+79. ACID Transactions and Isolation Levels
+80. Redis Explained: Caching and In-Memory Data
+81. How Database Replication and Sharding Scale
+82. Query Optimisation: Reading an Execution Plan
+83. Graph Databases and When to Use Them
+84. Backups and Recovery: RPO, RTO, and Testing Restores
+
+### Artificial Intelligence (85–94)
+85. Neural Networks Explained: Neurons, Layers, and Training
+86. How Large Language Models (LLMs) Work
+87. Supervised vs Unsupervised vs Reinforcement Learning
+88. Prompt Engineering: Getting Better Answers from AI
+89. Computer Vision: How Machines See Images
+90. Natural Language Processing Basics
+91. Overfitting, Underfitting, and Model Evaluation
+92. Recommendation Systems: How Feeds Decide What You See
+93. AI Ethics: Bias, Privacy, and Accountability
+94. Generative AI: Diffusion Models and Image Generation
+
+### Cybersecurity & Cloud (95–110)
+95. Two-Factor Authentication: SMS, Apps, and Passkeys
+96. How Malware Works: Viruses, Ransomware, and Trojans
+97. Public-Key Cryptography: RSA and Elliptic Curves
+98. Firewalls and Network Security Basics
+99. Social Engineering: The Human Side of Hacking
+100. Docker Explained: Images, Containers, and Volumes
+101. Kubernetes Basics: Pods, Services, and Deployments
+102. CI/CD Pipelines: From Commit to Production
+103. Serverless Computing: Functions as a Service
+104. Monitoring and Logging: Observability Basics
+105. Cloud Storage Compared: Object, Block, and File
+106. Load Balancers and High Availability
+107. Infrastructure as Code: Terraform Concepts
+108. Edge Computing Explained
+109. Disaster Recovery in the Cloud
+110. Cloud Cost Optimisation Basics
+
+## Deployment
+
+- Static Astro build, GitHub Pages via `.github/workflows/deploy.yml`.
+- Boss's GitHub repository is not known yet — do not push until he provides it.
+- When the repo is known: set `site`/`base` in `src/config.ts`, push, enable
+  Pages → GitHub Actions in repo settings.

@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config";
+---
+<BaseLayout title="Terms of Use" description={`Terms of use for ${siteConfig.siteName}.`}>
+  <section class="narrow page-head">
+    <p class="eyebrow">Legal</p>
+    <h1>Terms of Use</h1>
+    <p class="muted">Last updated: December 27, 2026</p>
+  </section>
+  <section class="narrow prose">
+    <p>By accessing {siteConfig.siteName}, you agree to these Terms of Use. If you do not agree, please do not use this site.</p>
+    <h2>Content</h2>
+    <p>Articles on this site are provided for general educational and informational purposes. We work to keep information accurate and up to date, but we make no warranties about completeness or reliability. Code samples are provided "as is" — test them in a safe environment before using them in production.</p>
+    <h2>Intellectual property</h2>
+    <p>Unless otherwise stated, the text, images, and design of this site are owned by {siteConfig.siteName}. You may share links to our articles and quote short excerpts with attribution. Republishing full articles without permission is not allowed.</p>
+    <h2>Acceptable use</h2>
+    <p>You agree not to misuse this site, attempt to disrupt it, scrape it in a way that harms performance, or use its content for unlawful purposes.</p>
+    <h2>External links and tools</h2>
+    <p>We link to third-party websites and tools, including <a href={siteConfig.meridianParagonUrl} target="_blank" rel="noopener">{siteConfig.meridianParagonUrl}</a>, for your convenience. We do not control those sites and are not responsible for their content, availability, or practices.</p>
+    <h2>Limitation of liability</h2>
+    <p>To the fullest extent permitted by law, {siteConfig.siteName} is not liable for any loss or damage arising from your use of this site or reliance on its content.</p>
+    <h2>Changes</h2>
+    <p>We may update these terms at any time. Continued use of the site after changes are posted constitutes acceptance of the updated terms.</p>
+  </section>
+</BaseLayout>
