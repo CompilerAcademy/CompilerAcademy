@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { posts, getPost, getRelatedPosts } from '@/content/posts';
@@ -18,13 +20,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
-  const meta = pageMetadata({ title: post.title, description: post.description, path: `/posts/${post.slug}/`, image: imageUrl(post.image), type: 'article', absoluteTitle: post.title.length > 50 });
+  const meta = pageMetadata({ title: post.title, description: post.description, path: `/posts/${post.slug}/`, image: imageUrl(post.image), imageWidth: 2048, imageHeight: 1152, keywords: post.tags, type: 'article', absoluteTitle: post.title.length > 50 });
   return {
     ...meta,
     keywords: post.tags,
     authors: [{ name: post.author, url: absoluteUrl(authorPath(post.author)) }],
     openGraph: { ...meta.openGraph, type: 'article', publishedTime: post.date, modifiedTime: post.updated ?? post.date, authors: [absoluteUrl(authorPath(post.author))], section: post.category, tags: post.tags },
   };
+}
+
+
+function faqSchema(slug: string) {
+  try {
+    const mdx = readFileSync(join(process.cwd(), 'content/posts', `${slug}.mdx`), 'utf8');
+    const section = mdx.split(/## Frequently asked questions/i)[1]?.split(/\n## /)[0];
+    if (!section) return null;
+    const items = [...section.matchAll(/### (.+)\n+([\s\S]*?)(?=\n### |$)/g)]
+      .map((m) => ({ q: m[1].trim(), a: m[2].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim() }))
+      .filter((item) => item.q && item.a);
+    if (!items.length) return null;
+    return { '@type': 'FAQPage', mainEntity: items.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) };
+  } catch { return null; }
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,9 +50,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const Content = post.Content;
   const related = getRelatedPosts(post);
   const url = absoluteUrl(`/posts/${post.slug}/`);
+  const faq = faqSchema(post.slug);
   const schema = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'BlogPosting', headline: post.title, description: post.description, image: [imageUrl(post.image)], datePublished: post.date, dateModified: post.updated ?? post.date, author: { '@type': 'Person', name: post.author, url: absoluteUrl(authorPath(post.author)) }, publisher: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/'), logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') } }, mainEntityOfPage: url, url, articleSection: post.category, keywords: post.tags.join(', '), timeRequired: `PT${post.readTime}M`, inLanguage: 'en' },
+    { '@type': 'BlogPosting', headline: post.title, description: post.description, image: [{ '@type': 'ImageObject', url: imageUrl(post.image), width: 2048, height: 1152 }], datePublished: post.date, dateModified: post.updated ?? post.date, author: { '@type': 'Organization', name: post.author, url: absoluteUrl(authorPath(post.author)) }, publisher: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/'), logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') } }, mainEntityOfPage: url, url, articleSection: post.category, keywords: post.tags.join(', '), timeRequired: `PT${post.readTime}M`, wordCount: post.readTime * 200, inLanguage: 'en', isPartOf: { '@type': 'WebSite', '@id': absoluteUrl('/#website'), name: SITE_NAME, url: absoluteUrl('/') } },
     breadcrumbs([['Home', '/'], [post.category, topicPath(post.category)], [post.title, `/posts/${post.slug}/`]]),
+    ...(faq ? [faq] : []),
   ] };
   return <main className="article-page"><JsonLd data={schema}/><ReadingProgress/><div className="wrap article-wrap">
     <div className="article-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/#stories">Stories</Link><span>/</span><Link href={topicPath(post.category)}>{post.category}</Link></div>

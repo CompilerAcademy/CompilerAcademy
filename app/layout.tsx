@@ -10,13 +10,22 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: `%s — ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  keywords: ['computer science', 'technology', 'programming', 'algorithms', 'artificial intelligence', 'cybersecurity', 'databases', 'operating systems', 'networking', 'cloud computing'],
+  authors: [{ name: 'Compiler Academy Team', url: `${SITE_URL}/authors/compiler-academy-team/` }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: 'technology',
+  referrer: 'origin-when-cross-origin',
+  formatDetection: { telephone: false, email: false, address: false },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
+  alternates: { types: { 'application/rss+xml': `${SITE_URL}/rss.xml`, 'application/feed+json': `${SITE_URL}/feed.json` } },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : {},
   },
 };
 
-export const viewport: Viewport = { themeColor: '#c8f169' };
+export const viewport: Viewport = { themeColor: '#c8f169', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><head>
