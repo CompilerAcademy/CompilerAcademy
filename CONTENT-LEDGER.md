@@ -6,22 +6,23 @@ Every post: 1,800+ words, research-level, custom MDX components, generated hero 
 (verified against the live sitemap; never invent a tool URL), no interest/APR content,
 no personal email anywhere.
 
-Name lives in `src/config.ts` (`siteName`). Boss finalised the name on 2026-12-27;
-change it in that one file if it ever changes.
+Project: Boss's original Next.js + MDX design (original v1.5.0), restored 2026-12-27 with the design unchanged — only name, content and links changed. Live at https://compileracademy.github.io/CompilerAcademy/ from repo CompilerAcademy/CompilerAcademy. Name lives in `content/site.ts`.
 
 ## How to run the next batch (no duplicates)
 
 1. Read this ledger. Claim the next unclaimed topics from "Next 100 topics" below
    (mark them `claimed` with the date before writing).
-2. Check `src/content/blog/` for existing slugs; a topic already there is done even if
+2. Check `content/posts/` for existing slugs; a topic already there is done even if
    this ledger lags.
-3. Write each post as MDX with the shared components (KeyTakeaways, Callout, Steps/Step,
-   ComparisonTable/ProsCons, FAQ, ToolLinks, AuthorBox, Disclaimer), generate a hero
-   image into `public/images/<slug>.jpg`, and end with exactly 5 verified related tools.
+3. Write each post as MDX in `content/posts/<slug>.mdx` using Markdown and the existing
+   `Callout` component only (design must not change), generate a hero image into
+   `public/images/<slug>.jpg` (plus `<slug>.jpg.b64` copy for the upload path), register
+   metadata in `content/posts.ts`, and end with exactly 5 verified related tools under
+   a "Free tools to try" heading.
 4. Tool-link rotation: pick tools related to the topic first; track usage in the table
    below so links cycle through the ~383 verified tools instead of repeating the same
-   five. `src/data/tools.ts` holds the verified list and a `pickTools` rotation helper.
-5. Run `npm run build`, verify the new pages, then update this ledger (state, slug,
+   five. The verified tool list lives in the backup project `../tech-blog/src/data/tools.ts`.
+5. Run `pnpm lint` and `pnpm build`, push to GitHub, verify the live pages, then update this ledger (state, slug,
    word count, tools used) before reporting.
 
 ## Topic pillars (1,000-post plan)

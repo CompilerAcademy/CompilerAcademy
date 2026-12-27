@@ -1,0 +1,181 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- An algorithm is a precise, step-by-step method for solving a problem; searching and sorting are its most everyday examples.
+- Linear search checks items one by one and works on any list; binary search halves a sorted list each step and scales dramatically better.
+- Sorting algorithms trade speed, memory, and stability differently — there is no single best choice for every situation.
+- Big O notation describes how work grows as input grows, which matters more than small timing differences on tiny inputs.
+- In practice, use your language's built-in sort and search tools unless you have a measured reason not to.
+
+</Callout>
+
+When a shopper in Seoul searches a catalogue of a million products, when a hospital in Toronto sorts appointments by time, or when a student in Accra looks up a name in a class list, software is searching and sorting. These two operations are so common that they hide inside almost every app: contact lists, music libraries, spreadsheets, maps, and recommendation feeds all depend on finding things quickly and putting them in order. Understanding how searching and sorting algorithms work — and why some are dramatically faster than others — is one of the best investments a new programmer, analyst, or curious reader can make.
+
+This article explains the core ideas without assuming advanced mathematics. We will compare linear and binary search, walk through the sorting methods every textbook teaches and the ones real systems actually use, and show how Big O notation lets you predict behaviour before you write a line of code.
+
+## What an algorithm is
+
+An algorithm is a finite, unambiguous sequence of steps that transforms input into output. A recipe is an everyday analogy, but a computer algorithm must be precise enough that no step requires guesswork. It should also finish: a method that loops forever on some inputs is not a useful algorithm for those inputs.
+
+Two questions dominate algorithm design. First, is it correct — does it always produce the right answer for valid inputs? Second, what does it cost — how much time and memory does it need as the input grows? A method can be correct and still useless if it takes a century on realistic data. Conversely, a fast method that occasionally returns the wrong answer is usually unacceptable, except in specialised areas where approximate answers are explicitly allowed.
+
+<Callout title="Why growth rate beats stopwatch timing" tone="green">
+Timing a program on one laptop tells you about that laptop, that data, and that moment. Growth-rate analysis tells you what happens when data doubles, then doubles again. For systems that must scale from hundreds of users to millions, the second answer is the one that prevents painful surprises.
+</Callout>
+
+## Big O notation in plain language
+
+Big O notation describes how the number of steps grows relative to input size, usually written as n. It focuses on the dominant term and ignores constant multipliers and small details, because those matter less as n becomes large.
+
+- O(1), constant time: the work stays the same however large the input is. Looking up an item by index in an array is the classic example.
+- O(log n), logarithmic time: each step cuts the problem roughly in half. Binary search is the classic example.
+- O(n), linear time: work grows in proportion to input. Scanning every item once is linear.
+- O(n log n): slightly more than linear; this is the typical cost of efficient comparison sorting.
+- O(n squared): work grows with the square of input; simple sorting methods and nested loops over all pairs behave this way.
+- O(2 to the power n) and worse: exponential growth, feasible only for small inputs.
+
+To feel the difference, imagine one step takes one microsecond. For n equal to one million, a linear scan takes about one second in this toy model, an n log n method takes roughly twenty seconds of steps scaled the same way, and an n-squared method takes about eleven days. Real constants differ, but the lesson stands: algorithm choice can matter more than hardware upgrades.
+
+## Searching: finding one item among many
+
+### Linear search
+
+Linear search is the method you use when scanning a handwritten list: start at the beginning, compare each item with the target, stop when you find it or reach the end. It needs no preparation, works on unsorted data, and is perfectly fine for small lists. Its worst case checks every item, so it is O(n). On average, if the target is present and equally likely to be anywhere, it checks about half the list.
+
+Linear search also has a quiet virtue: simplicity. For a settings screen with twelve options or a short list of recent files, the overhead of fancier methods would exceed any saving. Good engineering includes knowing when the simple method is enough.
+
+### Binary search
+
+Binary search requires sorted data, and in exchange it is astonishingly efficient. Compare the target with the middle item. If the target is smaller, discard the upper half; if larger, discard the lower half; repeat on what remains. Each comparison halves the search space, giving O(log n) steps. For a sorted list of one million items, about twenty comparisons suffice. For a billion items, about thirty.
+
+
+**Start with a sorted list.**
+Binary search only works when items are in order. If the list is unsorted, sort it first or use a different structure such as a hash table.
+
+**Check the middle.**
+Compare the target with the middle element. Equal means found. Smaller means the target can only be in the lower half. Larger means it can only be in the upper half.
+
+**Discard half and repeat.**
+Narrow the range to the relevant half and check its middle. Continue until the item is found or the range is empty, which means the item is absent.
+
+**Mind the boundaries.**
+Most binary search bugs come from off-by-one errors in updating the low and high bounds. Testing with empty lists, single items, and targets at both ends catches the majority of mistakes.
+
+
+
+The catch is the sorting prerequisite. Sorting a list once to search it many times is an excellent bargain; sorting it to search once usually is not, because sorting costs more than one linear scan. Data that changes constantly also complicates matters: inserting into a sorted array requires shifting elements, so systems with frequent updates often prefer balanced trees or hash-based indexes.
+
+<Callout title="Hash tables: the third option" tone="green">
+When you need to find items by a key and order does not matter, a hash table usually offers near-constant average lookup. Dictionaries in Python, maps in Java, and objects used as lookup tables in JavaScript all rely on this idea. The trade-off is extra memory and no sorted order.
+</Callout>
+
+## Sorting: putting things in order
+
+Sorting arranges items by a key: names alphabetically, prices from low to high, events by date. Sorted data enables binary search, makes duplicates easy to spot, and presents information the way humans expect. Because sorting is so fundamental, computer scientists have studied it deeply, and the family of algorithms illustrates nearly every design trade-off.
+
+### Bubble sort and insertion sort: simple and slow
+
+Bubble sort repeatedly passes through the list, swapping neighbouring items that are out of order, so large items gradually bubble to the end. Insertion sort builds a sorted section one item at a time, inserting each new item into its correct place, much as people sort playing cards in their hands. Both are O(n squared) in the worst case and unsuitable for large lists. Insertion sort, however, is fast on nearly sorted data and tiny lists, which is why production hybrid sorts still use it for small subproblems.
+
+### Merge sort: divide and conquer
+
+Merge sort splits the list in half, sorts each half recursively, then merges the two sorted halves by repeatedly taking the smaller front item. The splitting gives O(n log n) performance in all cases, and the merge step makes the sort stable: items with equal keys keep their original relative order. Stability matters when sorting records by one field after another, such as sorting students by name and then by class while preserving name order within each class. Merge sort's cost is extra memory for merging, typically O(n) additional space.
+
+### Quicksort: fast in practice, careful in design
+
+Quicksort picks a pivot item, partitions the list into items smaller and larger than the pivot, and recursively sorts each side. With good pivot choices it averages O(n log n) with low constant overhead and little extra memory, which made it a long-standing favourite. With consistently bad pivots it degrades to O(n squared). Modern implementations choose pivots carefully, sometimes randomising, and switch strategies when recursion looks unbalanced. Quicksort is generally not stable unless extra work is done.
+
+### Heap sort and counting-based sorts
+
+Heap sort uses a heap data structure to repeatedly extract the largest item, guaranteeing O(n log n) with minimal extra memory, though its access pattern is less friendly to CPU cache than quicksort's. When keys are small integers or have limited range, counting sort and radix sort avoid comparisons altogether and can run in linear time relative to input and key range. They shine in specialised settings such as sorting large volumes of fixed-format records, but they are not general replacements.
+
+| Algorithm | Typical time | Extra memory | Stable? | Best for |
+| --- | --- | --- | --- | --- |
+| Bubble sort | O(n squared) | Minimal | Yes | Teaching only |
+| Insertion sort | O(n squared), fast when nearly sorted | Minimal | Yes | Tiny or nearly sorted lists |
+| Merge sort | O(n log n) always | O(n) | Yes | Stability and predictable performance |
+| Quicksort | O(n log n) average | Low | Usually no | General in-memory sorting |
+| Heap sort | O(n log n) always | Minimal | No | Guaranteed bound with low memory |
+| Counting / radix sort | Linear in input and key range | Varies | Can be | Integer keys with limited range |
+
+### What real systems use
+
+Languages and libraries rarely expose a single textbook algorithm. Python's built-in sort uses Timsort, a hybrid of merge sort and insertion sort designed to exploit naturally occurring ordered runs in real data. Many other standard libraries use introsort, which begins with quicksort and switches to heap sort if recursion depth grows too much, plus insertion sort for tiny partitions. The lesson for practitioners is reassuring: call the built-in sort, supply a clear comparison key, and spend your effort on correctness and data modelling. Write your own sort mainly to learn, or when measurements prove a specialised need.
+
+**Advantages**
+
+- Built-in sorts are heavily tested, fast, and handle edge cases
+- Binary search and hash lookups make repeated queries cheap after preparation
+
+**Trade-offs**
+
+- Sorting has an upfront cost that is wasted for a single lookup
+- Unstable sorts can reorder equal items in ways that surprise users
+
+## A worked example: a library catalogue
+
+Imagine a public library network with 200,000 catalogue records. A librarian searching an unsorted spreadsheet for one title might scan tens of thousands of rows. If records are sorted by title, binary search needs about eighteen comparisons. If the catalogue is stored in a database with an index — essentially a maintained sorted structure — lookups stay fast even as records are added, because the index updates incrementally instead of re-sorting everything.
+
+Now imagine sorting those records by publication year for a display. A quadratic sort would need on the order of forty billion comparisons, far too many. An n log n sort needs a few million, finishing quickly. Nothing about the computer changed; the algorithm changed. This is why algorithm literacy matters for anyone building data-heavy products, from e-commerce search in Jakarta to transit timetables in Stockholm.
+
+<Callout title="Beware comparing the wrong thing" tone="orange">
+Sorting numbers stored as text gives surprising results: the text value 100 comes before 20 alphabetically. Dates, currencies, and names with accents need proper types and locale-aware comparison. Many sorting bugs are really data-type bugs.
+</Callout>
+
+## Common mistakes
+
+**Assuming sorted order without checking.** Binary search on unsorted data returns wrong answers silently. Verify the precondition or use a structure that maintains order.
+
+**Sorting repeatedly inside a loop.** If data does not change between iterations, sort once outside the loop. Repeated sorting is a frequent hidden cause of slow pages and reports.
+
+**Ignoring stability.** When equal keys exist and original order carries meaning, choose a stable sort or add a tie-breaking key.
+
+**Optimising too early.** For small inputs, clarity beats cleverness. Measure with realistic data before replacing a simple method.
+
+**Forgetting memory limits.** A fast method that needs more memory than available will fail or swap. Time and space are both resources.
+
+## Conclusion
+
+Searching and sorting show the essence of algorithm design: prepare data intelligently, discard work you do not need, and understand how costs grow. Linear search and simple sorts are honest tools for small jobs. Binary search, hash tables, and n log n sorts carry the load at scale. Big O notation gives you the language to predict which is which before users feel the difference. Master these ideas and you will read code, design systems, and evaluate performance claims with far greater confidence.
+
+## Frequently asked questions
+
+### When is linear search the right choice?
+
+For small lists, unsorted data searched once, or when simplicity matters more than speed. Its cost grows in proportion to list size, so it becomes painful for large, frequently searched collections.
+
+### Why does binary search need sorted data?
+
+Each step discards half the list based on comparison with the middle item. That reasoning is only valid when items are in order.
+
+### What does a stable sort guarantee?
+
+Items with equal keys keep their original relative order. This matters when sorting by multiple fields in sequence or when original order encodes meaning such as arrival time.
+
+### Should I write my own sorting function?
+
+Usually no. Standard library sorts are fast, tested hybrids. Write your own for learning, or when profiling shows a specialised requirement the library cannot meet.
+
+### Is O(n log n) always better than O(n squared)?
+
+For large inputs, yes in growth terms. For tiny inputs, constant factors and simplicity can make a quadratic method such as insertion sort faster in practice, which is why hybrid sorts use it for small pieces.
+
+## Further reading
+
+- [Binary search algorithm — Wikipedia](https://en.wikipedia.org/wiki/Binary_search_algorithm)
+- [Sorting algorithm — Wikipedia](https://en.wikipedia.org/wiki/Sorting_algorithm)
+- [Big O notation — Wikipedia](https://en.wikipedia.org/wiki/Big_O_notation)
+- [Array.prototype.sort() — MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort)
+
+## Free tools to try
+
+- [JSON Validator](https://meridianparagon.com/json-validator) — Check whether JSON data is valid and spot syntax errors quickly.
+- [Code Beautifier](https://meridianparagon.com/code-beautifier) — Format messy code into a clean, readable layout.
+- [Code Diff Checker](https://meridianparagon.com/code-diff-checker) — Compare two blocks of code and highlight the differences.
+- [CSV to JSON](https://meridianparagon.com/csv-to-json) — Convert spreadsheet-style CSV data into JSON.
+- [JSON to CSV](https://meridianparagon.com/json-to-csv) — Convert JSON records back into CSV for spreadsheets.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

@@ -1,93 +1,34 @@
 # Compiler Academy
 
-A fast, static blog about computer science and technology, written in English for an international audience. Built with [Astro](https://astro.build), MDX, and plain CSS (no Tailwind). Part of the Meridian family — free tools live at [https://meridianparagon.com](https://meridianparagon.com).
+Clear, research-based guides to computer science and technology for an international audience.
+Live: https://compileracademy.github.io/CompilerAcademy/
+Repository: https://github.com/CompilerAcademy/CompilerAcademy
 
-## Run locally
+A Next.js + TypeScript + MDX blog, statically exported for GitHub Pages.
+The design is the original project design and must not be changed — only content, names and links change.
 
-```bash
-npm install
-npm run dev      # local development server
-npm run build    # production build into dist/
-npm run preview  # preview the production build
-```
-
-Requires Node.js 18+ (CI uses Node 22).
-
-## Change the name, URL, or base path
-
-Everything reads from **one file: `src/config.ts`** — `siteName` ("Compiler Academy"), `tagline`, `siteUrl`, `basePath`, and `meridianParagonUrl`. Change the name there and the header, footer, page titles, SEO/OG meta, RSS feed, and JSON-LD all update.
-
-Production: repository https://github.com/CompilerAcademy/CompilerAcademy, live site https://compileracademy.github.io/CompilerAcademy/ (`siteUrl` + `basePath` in `src/config.ts`, sitemap line in `public/robots.txt`).
-
-At build time you can also override without editing code:
+## Run and build
 
 ```bash
-SITE_URL=https://you.github.io BASE_PATH=/your-repo npm run build
+pnpm install
+pnpm lint
+pnpm build
 ```
 
-## Deploy to GitHub Pages
+Static output goes to `out/`. `.env.production` sets
+`NEXT_PUBLIC_SITE_URL=https://compileracademy.github.io/CompilerAcademy`, which also sets the base path.
 
-Deployed with GitHub Actions (`.github/workflows/deploy.yml`): every push to
-`main` builds the site with Astro and publishes it to GitHub Pages
-(Source: GitHub Actions) at https://compileracademy.github.io/CompilerAcademy/.
+## Publish
 
-Hero images in `public/images/` are stored base64-encoded as `*.jpg.b64`
-(the upload path used for this repo only carries UTF-8 text); the workflow
-decodes them back to real JPGs before building. When adding a post locally,
-keep the JPG and also save its base64 form:
+Push to `main` on GitHub; the GitHub Pages workflow builds and deploys the site.
+(Alternative from the original project: `pnpm ship` publishes `out/` to a `gh-pages` branch.)
 
-```bash
-base64 -w 76 public/images/your-hero.jpg > public/images/your-hero.jpg.b64
-```
+## Add a post
 
-## Writing a post
+1. Create `content/posts/<slug>.mdx` (Markdown + the existing `Callout` component).
+2. Put the generated hero image in `public/images/<slug>.jpg` (plus a `<slug>.jpg.b64` copy for the upload path; the workflow decodes it before building).
+3. Import the MDX in `content/posts.ts` and add its metadata entry.
+4. End every post with exactly five related free-tool links from https://meridianparagon.com.
+5. Update `CONTENT-LEDGER.md`.
 
-Add an `.mdx` file to `src/content/blog/` with frontmatter matching the schema in `src/content/config.ts`:
-
-```mdx
----
-title: "Your title"
-description: "One-sentence summary for search results and cards."
-pubDate: 2026-12-27
-category: "Programming"
-tags: ["javascript", "beginners"]
-heroImage: "/images/your-hero.jpg"
-heroAlt: "Describe the hero image for screen readers"
-draft: false
----
-
-import KeyTakeaways from '../../components/mdx/KeyTakeaways.astro';
-import ToolLinks from '../../components/mdx/ToolLinks.astro';
-import { pickTools } from '../../data/tools';
-
-<KeyTakeaways items={["First point", "Second point"]} />
-
-Your article here...
-
-<ToolLinks tools={pickTools("Programming", "your-post-slug")} />
-```
-
-Put hero images in `public/images/` and reference them as `/images/<file>`.
-
-Available MDX components (`src/components/mdx/`): `KeyTakeaways`, `Callout` (`type`: note/warning/tip), `Steps` + `Step`, `ComparisonTable`, `ProsCons`, `FAQ`, `ToolLinks`, `AuthorBox`, `Disclaimer`.
-
-## Free-tool links
-
-`src/data/tools.ts` holds verified [meridianparagon.com](https://meridianparagon.com) tool URLs (checked against the live sitemap — never invent a URL) plus `pickTools(category, seed, count = 5)`, which rotates related tools per post so every article ends with a different, relevant set of five.
-
-## Project structure
-
-```
-src/
-  config.ts            # site name, tagline, URL, base path (single source of truth)
-  content/blog/        # MDX posts
-  content/config.ts    # blog collection schema
-  components/          # Header, Footer, PostCard
-  components/mdx/      # components usable inside posts
-  data/tools.ts        # verified Meridian Paragon tools + pickTools()
-  layouts/BaseLayout.astro
-  pages/               # home, blog, topics, about, contact, legal, rss, 404
-  styles/global.css    # all styling (light + dark, responsive)
-public/images/         # hero images
-.github/workflows/deploy.yml
-```
+Target: 1,000 posts. Progress and the next topics are tracked in `CONTENT-LEDGER.md`.

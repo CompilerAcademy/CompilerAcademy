@@ -1,0 +1,158 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Computers execute machine code; compilers and interpreters are two ways of translating human-written source code into it.
+- Compiled languages translate the whole program ahead of time, usually giving fast startup and strong optimisation.
+- Interpreted languages execute through a runtime that reads and runs code on the fly, favouring flexibility and quick iteration.
+- Many modern languages blur the line with bytecode, virtual machines, and just-in-time compilation.
+- Choose a language for its ecosystem, libraries, hiring pool, and fit for the problem — not for a label.
+
+</Callout>
+
+Every program — a banking system in Zurich, a game built in Tokyo, a weather model in Melbourne, a student project in Dhaka — begins as source code: text written by humans in a programming language. But a computer's processor understands only machine code, the numeric instructions of its own architecture. Something must translate between the two. That translation happens in two classic ways, compilation and interpretation, and the difference shapes how fast programs run, how errors appear, how software is distributed, and how it feels to develop.
+
+This guide from Compiler Academy explains both approaches clearly, shows where modern languages blur the boundary, and helps you choose a language for real projects rather than for tribal loyalty.
+
+## What a compiler does
+
+A compiler translates the entire source program into machine code (or a close equivalent) before the program runs, producing an executable file. The process has stages. The lexer breaks text into tokens. The parser builds a syntax tree representing the program's structure. Semantic analysis checks meaning: are variables declared, do types match, are functions called with the right arguments? Optimisation then improves the code — removing dead branches, inlining small functions, reordering operations for the processor's pipeline. Finally, code generation emits machine instructions for a specific target, such as x86-64 Windows, ARM macOS, or Linux.
+
+Because translation happens ahead of time, many errors are caught before the program ever runs. A misspelled variable or a type mismatch is reported at compile time, not discovered by a user at midnight. The resulting executable starts quickly and runs at full hardware speed, since no translation remains to do. The costs are a compile step in the development loop, executables tied to specific platforms, and, in languages like C and C++, responsibility for manual memory management, which brings both control and danger.
+
+Classic compiled languages include C, C++, Rust, Go, and Swift. They dominate operating systems, browsers, game engines, embedded devices, and performance-critical infrastructure — the places where speed, predictability, and control over hardware matter most.
+
+<Callout title="Compiled does not mean old-fashioned" tone="green">
+Rust and Go are modern compiled languages with strong safety and concurrency features. Compilation is a delivery strategy, not a measure of a language's age or quality.
+</Callout>
+
+## What an interpreter does
+
+An interpreter runs source code through a runtime program that reads, translates, and executes it more or less on the fly. There is usually no separate executable; you run the script with the interpreter installed, and it works through your code, maintaining variables and state as it goes. Python, Ruby, PHP, and JavaScript in its original form follow this model, as do shell languages like Bash.
+
+The advantages are immediacy and flexibility. Edit a line, run again, see the result — there is no build step to wait for. The same script runs anywhere the interpreter exists, which made interpreted languages natural for the web, automation, data analysis, and glue code connecting other systems. Dynamic features flourish here: programs can generate code at runtime, inspect their own structures, and adapt behaviour in ways compiled languages restrict.
+
+The trade-offs are performance and late errors. Translating during execution costs time, so interpreted programs are typically slower than compiled equivalents for computation-heavy work — sometimes by a large factor. And because code is examined as it runs, a typo on a rarely executed branch may hide for months until that branch finally runs in production. Modern tooling — linters, type checkers, tests — mitigates this, but the fundamental difference remains.
+
+## The blurred middle: bytecode and JIT
+
+Real languages rarely sit at the pure extremes. Java and C# compile source code to bytecode, an intermediate instruction set for a virtual machine. The virtual machine then executes that bytecode, using just-in-time (JIT) compilation to translate frequently executed parts into native machine code while the program runs. The result is portability — the same bytecode runs on any platform with the virtual machine — plus much of the speed of native code after a warm-up period.
+
+JavaScript followed a similar path. Early browsers interpreted it slowly; modern engines such as V8 use JIT compilation aggressively, which is why today's web applications can be genuinely fast. Python compiles to bytecode too, though its standard interpreter executes that bytecode without JIT, which is one reason Python is slower for raw computation and why performance-critical Python work delegates to libraries written in C. PyPy, an alternative Python implementation, adds JIT and can be dramatically faster for some workloads.
+
+Even ahead-of-time compiled languages borrow interpreter tricks during development, and interpreted languages ship ahead-of-time options for distribution. The honest summary is that compilation and interpretation are strategies an implementation chooses, not eternal properties of a language. In principle, any language can be implemented either way; in practice, each language's ecosystem settles on the strategy that suits its goals.
+
+| Aspect | Compiled (ahead of time) | Interpreted | Bytecode plus JIT |
+| --- | --- | --- | --- |
+| Translation timing | Before running | During running | Partly before, hot parts during |
+| Startup speed | Fast | Fast for small scripts | Slower warm-up, then fast |
+| Peak performance | Highest, with optimisation | Usually lowest | Close to native for long-running code |
+| Error detection | Many errors at compile time | Errors when code executes | Mixed; type checks at compile time |
+| Portability | Executable per platform | Runs wherever interpreter exists | Runs wherever virtual machine exists |
+| Examples | C, C++, Rust, Go, Swift | Python, Ruby, PHP, Bash | Java, C#, modern JavaScript |
+
+## Types, memory, and other differences that matter more
+
+Newcomers often fixate on compiled versus interpreted, but other language properties affect daily work as much or more. Static typing, where variable types are checked before running, catches whole categories of errors early and enables better tooling and optimisation; dynamic typing, where types are checked during execution, allows faster prototyping and more flexible code. TypeScript adds static types to JavaScript precisely because large teams felt the absence. Python developers increasingly adopt type hints for the same reason.
+
+Memory management is another dividing line. C and C++ require manual allocation and freeing, offering control at the price of leaks and crashes. Most modern languages use garbage collection, automatically reclaiming unused memory, trading some performance predictability for safety and simplicity. Rust takes a third path: ownership rules checked at compile time give memory safety without a garbage collector, which is why it is adopted for systems software where both safety and speed matter.
+
+Concurrency models differ too — threads, async and await, goroutines, actors — as do standard libraries and package ecosystems. A language with a superb library for your problem will beat a theoretically faster language where you must build everything yourself. This is why Python dominates data science despite its speed: NumPy, pandas, and the machine learning ecosystem are written in fast native code, and Python orchestrates them. The slow language wins by standing on fast libraries.
+
+<Callout title="Performance is a property of systems, not slogans" tone="green">
+A well-designed Python service with caching and a good database will outperform a careless C++ service that queries the database a thousand times per request. Architecture, algorithms, and I/O usually matter more than language speed.
+</Callout>
+
+## Choosing a language for a real project
+
+
+**Start from the problem, not the fashion.**
+A mobile app, a data pipeline, a game, and a bank's transaction core have different constraints. List yours: platforms, performance needs, team skills, deadlines, and maintenance horizon.
+
+**Check the ecosystem.**
+Look for mature libraries, documentation, community answers, and hiring availability in your region. A language you can staff and support beats a marginally better language you cannot.
+
+**Prototype in something fast to write.**
+For uncertain ideas, an interpreted language with rich libraries lets you test the concept in days. You can rewrite hot paths later, once you know the idea works and where time is actually spent.
+
+**Profile before optimising.**
+Measure where the program spends time. Optimising the wrong part in a faster language wastes weeks; the bottleneck is often the database, the network, or one algorithm.
+
+**Plan for maintenance.**
+Most software cost is maintenance. Readable code, strong tests, static types where they help, and a language your future team can hire for will matter more than launch-day benchmarks.
+
+
+
+## Common misconceptions
+
+The first misconception is that interpreted languages are toys. Python runs infrastructure at the largest technology companies; JavaScript runs the interactive web; PHP powers a large share of websites. The second is that compiled languages are always faster in practice. A JIT-compiled Java service, warmed up and well tuned, rivals native code for many workloads, and a compiled program with a poor algorithm loses to an interpreted program with a good one every time. The third is that you must choose one language forever. Real systems are polyglot: a compiled core, an interpreted API layer, SQL for data, and shell scripts for operations, each chosen for its strengths.
+
+A fourth misconception concerns safety. Compiled does not mean safe: C and C++ permit memory errors that underlie decades of security vulnerabilities, which is a major reason Rust is gaining ground. Interpreted does not mean safe either: dynamic languages have their own injection and dependency risks. Safety comes from language design, tooling, review, and discipline, not from the translation strategy alone.
+
+**Advantages**
+
+- Compiled: fast startup, peak performance, early error detection
+- Compiled: single executable, no runtime needed on target
+- Interpreted: instant iteration, portability, dynamic flexibility
+- Interpreted: rich ecosystems for web, data, and automation
+
+**Trade-offs**
+
+- Compiled: build steps and per-platform executables
+- Compiled: stricter code can slow early experimentation
+- Interpreted: slower raw computation, errors surface late
+- Interpreted: requires the runtime installed and version-managed
+
+<Callout title="Beware benchmark theatre" tone="orange">
+Micro-benchmarks comparing languages usually measure tiny loops, not real applications. Before choosing on speed, benchmark something resembling your actual workload, including database and network time.
+</Callout>
+
+## A short tour of popular languages
+
+C remains the language of operating systems and embedded devices, valued for control and portability. C++ powers games, browsers, and high-frequency trading where performance is paramount. Rust offers C-like performance with compile-time memory safety. Go, from Google, favours simplicity and concurrency for network services. Java and C# run enormous enterprise systems on virtual machines with JIT compilation. JavaScript, with TypeScript for scale, owns the browser and much of the server through Node.js. Python leads in data science, automation, and education. PHP still runs much of the web. Swift and Kotlin are the native languages of Apple and Android platforms respectively. None of these is best in general; each is best somewhere.
+
+## Conclusion
+
+Compilers translate whole programs ahead of time, buying speed and early error detection at the cost of a build step and platform-specific executables. Interpreters execute code through a runtime, buying flexibility and immediacy at the cost of raw performance and later errors. Bytecode and just-in-time compilation blend the two, and most modern languages mix strategies freely. The mature approach is to understand the trade-offs, then choose based on your problem, ecosystem, and team — and to keep learning, because the best programmers are fluent in several paradigms and loyal to none.
+
+## Frequently asked questions
+
+### Is Python compiled or interpreted?
+
+Python source is compiled to bytecode, which the standard CPython interpreter then executes. In everyday terms it behaves as an interpreted language: no separate build step, errors at runtime, and slower raw computation than native code.
+
+### Which is faster, compiled or interpreted?
+
+Ahead-of-time compiled code usually wins for computation-heavy work, and JIT-compiled code can approach it after warm-up. But algorithms, architecture, and database or network time often dominate real applications, so measure your actual workload.
+
+### Can the same language be both compiled and interpreted?
+
+Yes. Compilation and interpretation are implementation strategies. JavaScript began interpreted and is now JIT-compiled in browsers; Python has both interpreting and JIT implementations.
+
+### What language should a beginner learn first?
+
+Python is a common recommendation for its readable syntax and vast learning resources, while JavaScript suits anyone aiming at the web. Either teaches transferable concepts; finishing projects matters more than the choice.
+
+### Does static typing make a language compiled?
+
+No, they are separate properties. TypeScript is statically typed but compiles to JavaScript; Python is dynamically typed with optional type hints. Typing describes when types are checked, compilation describes when code is translated.
+
+## Further reading
+
+- MDN Web Docs on JavaScript engines and JIT: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+- Python documentation on the interpreter: https://docs.python.org/3/tutorial/interpreter.html
+- The Rust Programming Language book: https://doc.rust-lang.org/book/
+- Wikipedia overview of compilers: https://en.wikipedia.org/wiki/Compiler
+- Wikipedia overview of just-in-time compilation: https://en.wikipedia.org/wiki/Just-in-time_compilation
+
+## Free tools to try
+
+- [Code Beautifier](https://meridianparagon.com/code-beautifier) — Format messy source code into a clean, readable layout.
+- [Code Diff Checker](https://meridianparagon.com/code-diff-checker) — Compare two versions of code and highlight every change.
+- [JSON Formatter](https://meridianparagon.com/json-formatter) — Format and validate JSON data used by your programs.
+- [Base64 Encoder](https://meridianparagon.com/base64-encoder) — Encode and decode Base64 for data interchange.
+- [Binary Hex Text Converter](https://meridianparagon.com/binary-hex-text-converter) — Convert between binary, hexadecimal, and plain text.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*
