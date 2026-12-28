@@ -1,0 +1,178 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A connector is the physical plug shape; a protocol is the language spoken over it. The same USB-C plug can carry slow USB 2.0, fast USB4, video, or high-power charging — or only some of these.
+- USB naming is confusing because marketing names changed several times. Judge a port or cable by its stated speed in gigabits per second and its power rating in watts.
+- HDMI versions describe what devices can do, while HDMI cables are certified by bandwidth: High Speed, Premium High Speed, and Ultra High Speed.
+- Thunderbolt 3, 4, and 5 build on USB-C and guarantee capabilities that plain USB4 leaves optional, so docks and displays behave more predictably.
+- Most mystery failures — no picture, slow charging, a slow drive — come from a cable or port lacking the specific feature you assumed it had.
+
+</Callout>
+
+A traveller in Berlin plugs a laptop into a hotel television and gets no picture. A student in Nairobi buys a "fast" cable and her phone still charges slowly. A video editor in Seoul connects a new monitor with an old cable and the screen flickers at high resolution. The plugs fit perfectly; the problem is invisible. Modern ports and cables look alike while supporting very different capabilities.
+
+USB, HDMI, and Thunderbolt have become more capable and more confusing at once. This article explains why plug shape tells you so little, how to read speed and power ratings, what separates Thunderbolt from USB4, which HDMI cable you need, and how to diagnose failures logically.
+
+## Connector versus protocol: the key distinction
+
+Every connection has two layers. The **connector** is physical: plug shape, pin count, and whether it inserts either way up. The **protocol** is the electrical signalling and rules used to move data, video, or power once the plug is in.
+
+USB-C is only a connector. A USB-C socket on a budget phone might speak USB 2.0 at 480 megabits per second with modest charging. A USB-C socket on a workstation might speak Thunderbolt 5 at 80 gigabits per second, drive two high-resolution monitors, and deliver 140 watts. Both accept the same plug; the oval shape promises nothing in particular.
+
+Conversely, one protocol can use several connectors: USB over A, B, Mini, Micro, and C; HDMI over full-size, Mini, and Micro. When a connection fails, ask: does the plug fit, and do both ends plus the cable support the features I need?
+
+## USB connectors: A, B, and C
+
+USB-A is the familiar rectangular plug on flash drives, keyboards, and older chargers. It inserts one way only and appears on laptops, televisions, cars, and wall chargers worldwide. USB-A ports top out at USB 3.x speeds and modest power, so they remain useful for peripherals but are no longer where new capability arrives.
+
+USB-B is the squarer plug once common on printers and drives, with Mini-B and Micro-B variants on cameras and older phones. These matter for older equipment, but new designs have moved on.
+
+USB-C is the small, reversible oval connector now used by laptops, phones, tablets, monitors, docks, and chargers across brands. Its 24 pins can carry data, video, audio, and substantial power simultaneously. That flexibility is its strength and its trap: because USB-C *can* do almost everything, buyers assume every USB-C port *does* everything. It does not.
+
+## USB generations, speeds, and the naming mess
+
+USB speeds grew in steps, and the names for those steps were renamed more than once. The practical approach is to ignore generation labels and compare headline speed.
+
+| Label you may see | Maximum speed | Typical use |
+| --- | --- | --- |
+| USB 2.0 | 480 Mbps | Keyboards, mice, charging-only cables |
+| USB 3.2 Gen 1 (formerly USB 3.0) | 5 Gbps | Flash drives, card readers, many hubs |
+| USB 3.2 Gen 2 | 10 Gbps | Fast external SSDs |
+| USB 3.2 Gen 2x2 | 20 Gbps | Some SSD enclosures; needs support at both ends |
+| USB4 | 20 or 40 Gbps | Docks, displays, fast storage |
+| USB4 Version 2.0 | 80 Gbps | Newest high-end devices and displays |
+
+Three lessons hide here. A chain runs at its slowest link: a 10 Gbps SSD behind a 5 Gbps hub never exceeds 5 Gbps. Many charging cables contain only USB 2.0 data wires, so they charge well but transfer files slowly. And maximums are ceilings; many small files transfer far slower than one large file.
+
+Look for explicit ratings such as "10 Gbps", ideally USB-IF certified. "USB-C fast cable" says almost nothing.
+
+## USB Power Delivery: charging is a negotiation
+
+Modern USB-C charging uses USB Power Delivery (USB PD). Charger, cable, and device negotiate a voltage and current the device can accept. Standard Power Range covers up to 100 watts, enough for most laptops; Extended Power Range reaches 240 watts for larger machines.
+
+Cables have ratings too: a 60-watt cable caps a 100-watt charger and hungry laptop at 60 watts. The charger must offer suitable voltage profiles, and docks reserve power — a dock fed by 90 watts might pass only 65 to the laptop. Check charger, cable, and dock together.
+
+<Callout title="Check the cable's wattage, not just the charger's" tone="orange">
+Buyers often upgrade the charger, keep an old cable, and wonder why nothing improved. For laptops, choose a cable explicitly rated at least for your machine's wattage — reputable packaging prints 100W or 240W ratings.
+</Callout>
+
+## Video over USB-C: DisplayPort Alt Mode
+
+Many USB-C ports send video using DisplayPort Alternate Mode (DP Alt Mode), where some high-speed lanes carry DisplayPort video instead of USB data. One cable can then connect a laptop to a monitor while charging it and carrying keyboard and mouse data.
+
+The catch: DP Alt Mode is optional, and sockets rarely look different. Many phones support video output over USB-C; plenty of budget models do not, and no adapter can add hardware the port lacks. Before buying a USB-C to HDMI adapter for travel, confirm in official specifications that the port supports DP Alt Mode or Thunderbolt. That one check prevents the classic conference-room failure: the adapter fits, the screen waits, nothing appears.
+
+Bandwidth is shared, too: a dock driving two 4K monitors may reduce USB speeds or refresh rates. Trust spec sheets listing resolution, refresh rate, and display count together.
+
+## HDMI: versions for devices, bandwidth for cables
+
+HDMI is the standard for televisions, monitors, consoles, and projectors. Shop listings mix up two things: the HDMI version of a device and the certification category of a cable.
+
+Device versions define features. HDMI 1.4 brought 4K at 30 Hz and Audio Return Channel. HDMI 2.0 raised 4K to 60 Hz. HDMI 2.1 added up to 48 Gbps, enabling 4K at 120 Hz, 8K, variable refresh rate for gaming, and enhanced audio return (eARC) for soundbars. A console or television must support a feature before any cable can deliver it.
+
+Cables are certified by bandwidth, and official categories do not use version numbers:
+
+- **High Speed** — up to 10.2 Gbps; fine for 1080p and basic 4K at 30 Hz.
+- **Premium High Speed** — up to 18 Gbps; the safe choice for 4K at 60 Hz with HDR.
+- **Ultra High Speed** — up to 48 Gbps; needed for 4K at 120 Hz, 8K, and full HDMI 2.1 gaming features.
+
+A so-called "HDMI 2.1 cable" uses unofficial language; look for Ultra High Speed. An old cable does not speed up with a new television — expect a black screen, lower refresh rate, or dropouts. Long high-bandwidth runs often need active or optical cables; test before sealing anything into a wall.
+
+## Thunderbolt 3, 4, and 5 versus USB4
+
+Thunderbolt has used USB-C since Thunderbolt 3 (40 Gbps, video, power, daisy-chaining). Thunderbolt 4 kept 40 Gbps but made features mandatory: two 4K displays or one 8K, minimum PCIe performance, stricter cables. Thunderbolt 5 reaches 80 Gbps, boosting to 120 Gbps for display-heavy use.
+
+USB4 is based on the Thunderbolt 3 protocol specification, which Intel contributed to the USB-IF. The subtlety is that USB4 leaves several capabilities optional: a USB4 port might run at 20 rather than 40 Gbps, and Thunderbolt compatibility or PCIe tunnelling may be absent. Many USB4 ports are excellent, but the logo guarantees less than Thunderbolt's.
+
+Practically: for a single-cable desk — dock, multiple monitors, fast SSD, Ethernet, charging — Thunderbolt 4 or 5 is most predictable. For one monitor and ordinary peripherals, a well-specified USB4 or USB 3.2 setup may cost less and serve perfectly. Either way, read the manual's combination table: display count, resolution, refresh rate, and charging wattage together.
+
+## Hubs, docks, adapters, and cable quality
+
+A hub expands one port into several, usually USB-A sockets and card readers. A dock adds video, Ethernet, audio, and charging, turning a laptop into a desktop with one cable. Adapters convert between connectors or protocols, such as USB-C to HDMI.
+
+Every box imposes limits: a bargain hub may run at USB 2.0 speeds, pass little power, or support one 30 Hz display. Choose makers who publish full specifications; a dock cannot grant capabilities the laptop port lacks.
+
+Cables are not interchangeable wire. High-speed signals degrade over distance, so fast passive USB4 and Thunderbolt cables are short — often under a metre at 40 Gbps — while longer certified cables contain active electronics. Sharp bending breaks conductors, causing angle-dependent faults. Decorative plating does not raise bandwidth; certification does.
+
+## A realistic example: one-cable desk, done right
+
+A designer in Toronto uses a Thunderbolt 4 laptop at home and in a shared studio. At home, a certified dock drives two 4K monitors at 60 Hz, a 10 Gbps SSD, Ethernet, and a webcam, supplying 90 watts through a 0.8-metre certified cable — each link chosen against the spec sheet.
+
+At the studio, an unbranded hub and long charging cable give one 30 Hz monitor, a dark second screen, and a draining battery. Nothing is broken: the hub supports one display, the cable is USB 2.0 for data, and power pass-through is low. Her certified cable and a Thunderbolt dock restore everything. Diagnose link by link, not by blaming the priciest device.
+
+## Common mistakes and myths
+
+**"USB-C means fast."** USB-C is a shape; speed ranges from USB 2.0 to 80 Gbps depending on port and cable.
+
+**"Any HDMI cable handles any television."** High Speed cables cannot reliably carry 4K at 120 Hz. Match category to resolution and refresh rate.
+
+**"A bigger charger always charges faster."** The device decides what it accepts, the cable may cap wattage, and heat management may slow charging deliberately.
+
+**"Adapters add missing features."** They convert signals that exist; they cannot add DP Alt Mode or Thunderbolt to a port without it.
+
+**"Expensive materials mean better signal."** Certification and correct ratings predict performance; decorative plating mainly affects looks.
+
+**"It worked once, so the cable is fine."** Marginal cables pass at lower resolutions and fail intermittently at higher ones, especially when warm or bent.
+
+## Choosing cables: a short checklist
+
+1. Define the job: speed, resolution and refresh rate, wattage, length.
+2. Check both devices' specifications for DP Alt Mode, Thunderbolt, or HDMI 2.1 features.
+3. Buy by explicit ratings — Gbps, watts, certified category.
+4. Keep high-speed cables short, prefer certified products, and note each rating.
+5. Test at maximum settings while returns are easy.
+
+## Troubleshooting: no signal and slow charging
+
+For **no picture**, confirm the display input, reseat both ends, and try a known-good cable. Lower resolution or refresh rate; if the picture appears, bandwidth is the limit. Check the port supports video output, then connect directly without hubs and reintroduce elements one at a time.
+
+For **slow charging**, compare charger wattage and cable rating with what the device accepts, remove power-reserving hubs, and baseline against the charger and cable supplied with the device. Charging slows near full and in heat by design, so judge from a low percentage in a cool room.
+
+For **slow transfers**, suspect a USB 2.0 charging cable or a slow hub, and test with one large file rather than many small ones.
+
+## Conclusion
+
+Separate connector from protocol, read speeds in gigabits and power in watts, and treat HDMI categories as bandwidth guarantees. Identical-looking plugs then stop being a lottery: you buy fewer cables, choose correctly first time, and know which link to test when something fails.
+
+## Frequently asked questions
+
+### Can I use a Thunderbolt cable with a regular USB-C device?
+
+Yes. Certified Thunderbolt cables carry USB data, video where supported, and charging at the highest capability both ends share. They are often the safest single cable to carry, though they cost more and fast passive ones are short.
+
+### Why does my USB-C port not connect to a monitor?
+
+Usually the port lacks DisplayPort Alt Mode or Thunderbolt video output. Check official specifications; if video is supported, test another adapter and cable and confirm the display input.
+
+### Which HDMI cable do I need for 4K?
+
+Premium High Speed for 4K at 60 Hz with HDR; Ultra High Speed certified for 4K at 120 Hz or 8K, keeping passive runs short. Source and display must support the features too.
+
+### Is USB4 the same as Thunderbolt 4?
+
+They are closely related, but Thunderbolt 4 mandates features USB4 leaves optional, such as dual 4K support and minimum PCIe performance. Read detailed specifications, not just logos.
+
+### Why does my laptop charge slowly through a dock?
+
+The dock may pass through less power than its charger provides, the cable may be wattage-limited, or the laptop needs more under load. Compare the dock's stated laptop-charging wattage with your requirement.
+
+## Further reading
+
+- [USB-C — Wikipedia](https://en.wikipedia.org/wiki/USB-C)
+- [USB4 — Wikipedia](https://en.wikipedia.org/wiki/USB4)
+- [HDMI — Wikipedia](https://en.wikipedia.org/wiki/HDMI)
+- [Thunderbolt (interface) — Wikipedia](https://en.wikipedia.org/wiki/Thunderbolt_(interface))
+- [USB Implementers Forum](https://www.usb.org/)
+
+## Free tools to try
+
+- [Screen Recorder](https://meridianparagon.com/screen-recorder) — Record your screen to demonstrate a setup or capture a display problem clearly.
+- [Video Converter](https://meridianparagon.com/video-converter) — Convert video files into formats your television, phone, or editor accepts.
+- [Audio Converter](https://meridianparagon.com/audio-converter) — Convert audio files for playback across different devices and apps.
+- [GIF Maker](https://meridianparagon.com/gif-maker) — Turn short clips into shareable animated GIFs.
+- [Add Subtitles To Video](https://meridianparagon.com/add-subtitles-to-video) — Add captions to videos so they are accessible on any screen.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

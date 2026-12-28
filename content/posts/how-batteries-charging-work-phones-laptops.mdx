@@ -1,0 +1,153 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Phones and laptops run on lithium-ion batteries: lithium ions move inside the cell while electrons travel through your device to do useful work.
+- Capacity in milliamp-hours only makes sense together with voltage; watt-hours tell you the real energy stored.
+- Charging follows a curve: fast at first, then deliberately slower after about 80 percent to protect the cell.
+- Fast charging and USB Power Delivery negotiate voltage and current, while wireless Qi charging trades convenience for extra heat and losses.
+- Heat is the biggest enemy of battery lifespan; cycle count, charge limits, and gentle temperatures matter more than charging rituals.
+
+</Callout>
+
+A commuter in Tokyo tops up a phone on a train platform, a designer in Berlin leaves a laptop plugged in all week, and a student in Nairobi charges from a small solar panel between classes. All three depend on the same quiet technology: the rechargeable lithium-ion battery. It is easy to treat that battery as a simple fuel tank that fills and empties, but the reality is chemical, electrical, and thermal at once. Understanding what actually happens inside the cell explains why charging slows near full, why phones get warm, why capacity fades over the years, and which habits genuinely help.
+
+This article explains how batteries and charging work in phones and laptops — no chemistry degree required.
+
+## Inside a lithium-ion cell
+
+A lithium-ion cell has three main parts. The **anode**, usually graphite, is the negative electrode. The **cathode**, usually a lithium metal oxide, is the positive electrode. Between them sits the **electrolyte**, a liquid or gel that lets lithium ions pass, plus a thin separator that prevents the electrodes from touching directly.
+
+The key trick is that two different things move in two different places. When your phone is discharging, lithium ions travel through the electrolyte from the anode to the cathode inside the cell. At the same time, electrons — which cannot cross the electrolyte — are forced through the external circuit: your phone's processor, screen, and radios. That electron flow is the electric current that powers the device. Charging reverses the process: the charger pushes electrons back, and lithium ions migrate from the cathode to the anode, where they are stored between layers of graphite, ready for the next discharge.
+
+The lithium shuttles back and forth rather than being consumed like fuel, though tiny side reactions slowly trap some of it, which is why capacity fades with age.
+
+<Callout title="Ions inside, electrons outside" tone="green">
+Remember the split: lithium ions move through the electrolyte inside the cell, electrons move through your device outside it. The separator and electrolyte block electrons, and that blockage is exactly what forces useful current through your phone instead of short-circuiting inside the battery.
+</Callout>
+
+## Capacity, voltage, and watt-hours
+
+Battery size is often advertised in **milliamp-hours (mAh)**, which measures electric charge, not energy. A 5,000 mAh phone battery can deliver 5,000 milliamps for one hour, or 500 milliamps for ten hours, in ideal terms. But charge alone does not tell you how much work the battery can do, because you also need **voltage** — the electrical pressure pushing the charge. A typical lithium-ion cell averages about 3.7 to 3.85 volts, ranging from roughly 3.0 volts when empty to about 4.2 to 4.45 volts when fully charged, depending on chemistry.
+
+Multiply charge by voltage and you get energy in **watt-hours (Wh)**, the fair way to compare batteries. A 5,000 mAh phone cell at 3.85 volts stores about 19.25 Wh. Laptop batteries are usually quoted directly in watt-hours — 50 to 100 Wh is common — because laptops combine several cells in series and parallel arrangements, making milliamp-hours confusing. Airlines also think in watt-hours: most allow lithium batteries up to 100 Wh in cabin baggage without special approval, which is why large laptop batteries cluster just under that limit.
+
+| Device | Typical capacity | Typical voltage | Energy |
+| --- | --- | --- | --- |
+| Smartphone | 4,000–5,500 mAh | ~3.85 V | ~15–21 Wh |
+| Tablet | 7,000–11,000 mAh | ~3.8 V | ~27–42 Wh |
+| Thin laptop | — | 11–16 V pack | ~50–75 Wh |
+| Large laptop | — | 11–16 V pack | ~80–99 Wh |
+| Power bank | 10,000–20,000 mAh | ~3.7 V cells | ~37–74 Wh |
+
+Note the power bank trap: a 10,000 mAh power bank stores about 37 Wh, so after conversion losses it will not deliver two full charges to a 5,000 mAh phone.
+
+## The charging curve: why the last 20 percent is slow
+
+Lithium-ion charging follows a two-stage pattern called **constant current, constant voltage (CC-CV)**. In the first stage, the charger pushes a steady, high current and the battery voltage rises gradually. This is the fast part: many phones reach about 50 percent in 20 to 30 minutes. Once the cell voltage reaches its safe ceiling, the charger switches to holding that voltage constant while the current tapers down. The final stretch from 80 to 100 percent can take as long as the first 50 percent.
+
+This slowdown is not a defect or a conspiracy; it is protection. Forcing high current into a nearly full cell would drive lithium to plate onto the anode surface as metal instead of slipping between graphite layers. Lithium plating permanently loses capacity and, in the worst case, creates needle-like deposits that can pierce the separator. The taper also limits heat and voltage stress at the moment the chemistry is most vulnerable.
+
+You rarely need 100 percent: a top-up from 20 to 70 percent is fast and gentle, while the final few percent buy little runtime at the highest stress.
+
+## Fast charging and USB Power Delivery
+
+"Fast charging" simply means delivering more power, measured in watts: power equals voltage multiplied by current. Early USB charging offered 5 volts at up to 0.5 amps — 2.5 watts, painfully slow. Modern standards do far better. **USB Power Delivery (USB PD)** lets the charger and device negotiate: the device requests a voltage and current combination, the charger confirms what it can supply, and both sides monitor temperature and adjust. USB PD profiles commonly include 5, 9, 15, and 20 volts, with newer versions reaching 28, 36, and 48 volts for laptops and beyond. A phone might charge at 9 volts and 3 amps (27 watts), while a laptop might take 20 volts at 3.25 amps (65 watts) from the very same charger.
+
+Negotiation is also a safety system: a damaged cable, dirty connector, or hot battery triggers slower fallback rates. Proprietary systems often require their own charger and cable; USB PD is the open standard that lets one good charger serve many brands.
+
+Advertised peak wattage lasts only briefly, when the battery is cool and fairly empty, and higher power means more heat — so fast charging suits busy days more than overnight charging.
+
+## Wireless Qi charging and its losses
+
+Wireless charging uses electromagnetic induction: a coil in the charging pad creates an alternating magnetic field, and a coil in the phone converts that field back into current. The **Qi** standard (and its magnetic-alignment successor, Qi2) governs how pads and phones communicate and how much power they exchange, typically 5 to 15 watts for phones.
+
+Convenience costs efficiency: energy is lost in the pad, across the air gap, and in the phone's receiver, and misalignment makes losses and heat worse — hence magnetic alignment. Wireless suits a desk or bedside; for a fast, cool charge, a cable still wins.
+
+<Callout title="Heat is the main enemy" tone="orange">
+Almost everything that shortens battery life — fast charging, wireless charging, gaming while plugged in, a hot car dashboard — shares one mechanism: elevated temperature. Chemical side reactions roughly double in speed for every 10 degrees Celsius of extra warmth. If your phone feels hot while charging, removing its case, moving it out of sunlight, or switching to a slower cable charge does more good than any app or ritual.
+</Callout>
+
+## Battery health, cycles, and degradation
+
+Battery **health** (sometimes called maximum capacity) compares what your battery can hold today with what it held when new. A phone showing 85 percent health has lost 15 percent of its original capacity, so a full charge simply runs out sooner. The main driver is **cycle count**: one cycle means discharging the equivalent of 100 percent of capacity, whether in one deep drain or several partial ones. Modern phone batteries are typically rated to retain about 80 percent of capacity after 500 to 1,000 cycles, depending on the manufacturer and chemistry; laptops often specify similar figures.
+
+**Calendar ageing** also happens with time, temperature, and how full the battery sits: 100 percent in a warm room ages faster than 50 percent in a cool drawer. Hence **charge limits** capping charging at 80 or 85 percent for devices that stay plugged in, and optimized charging that holds below full until shortly before you wake.
+
+## Myths, mistakes, and calibration
+
+Several persistent myths deserve retirement:
+
+- **"Drain it to zero before charging."** That advice belonged to old nickel-cadmium batteries with a memory effect. Lithium-ion cells prefer shallow, partial charges; deep discharges add stress.
+- **"Overnight charging overcharges the battery."** Modern devices stop charging at full and run from the adapter. The real cost of overnight charging is hours spent sitting at 100 percent, which charge limits and optimized charging now address.
+- **"You must use only the original charger."** Any quality charger that supports the right standard, especially USB PD, is fine. Avoid no-name chargers with poor safety circuitry, which are a genuine risk.
+- **"Calibration fixes a worn battery."** Occasionally letting the battery run low and then charging to full recalibrates the percentage *estimate*, so the gauge reads more accurately. It does not restore lost capacity.
+- **"Closing apps saves the battery from wear."** Software habits affect runtime, not chemistry. Heat and charge extremes affect wear.
+
+## Safety: swollen batteries and damage
+
+A battery that swells, smells chemical, hisses, or makes the device too hot to hold is damaged: gas has built up inside. Do not puncture or squeeze it or keep charging it. Power off if safe, keep it from flammable materials, and take it to a repair shop or hazardous-waste point. The same applies after drops, crushing, or water damage.
+
+## Recycling and second life
+
+Batteries should never go in household trash: they contain valuable lithium, cobalt, nickel, and copper, and pose fire risks in waste trucks. Retailers, municipalities, and manufacturers run take-back programmes, and larger packs increasingly get second lives in stationary storage. Back up data and sign out before recycling; warn the collection point about swollen batteries.
+
+## A practical care checklist
+
+- Charge in the comfortable middle when convenient; top-ups between 20 and 80 percent are fast and gentle.
+- Use an 80 percent charge limit or optimized charging if your device stays plugged in for long stretches.
+- Keep the device cool: avoid charging in direct sun, under pillows, or while running heavy games.
+- Prefer a quality USB PD charger and cable; save maximum-speed and wireless charging for when convenience matters.
+- For storage longer than a few weeks, leave the battery near 50 percent in a cool, dry place.
+- Replace the battery when health falls below roughly 80 percent or runtime no longer meets your needs — it is usually far cheaper than a new device.
+- Recycle old batteries through take-back programmes, never household waste.
+
+## Conclusion
+
+A battery is a reversible chemical shuttle — ions inside, electrons outside — governed by voltage limits, charging curves, and temperature. Charge fast when you need to, gently when you can, keep things cool, and skip the last 20 percent when time is short.
+
+## Frequently asked questions
+
+### Why does my phone charge quickly to 80 percent and then slow down?
+
+Because of the CC-CV charging curve. The charger pushes constant current until the cell reaches its voltage ceiling, then holds voltage while current tapers. The slow final stage prevents lithium plating and excess heat in a nearly full cell.
+
+### Is fast charging bad for battery health?
+
+Fast charging itself is managed by negotiation and temperature monitoring, but it produces more heat, and heat accelerates ageing. Occasional fast charging is fine; using a slower charger overnight is gentler.
+
+### Should I limit charging to 80 percent?
+
+If you rarely need full capacity, an 80 percent limit reduces time spent at high voltage and slows degradation. If you need every minute of runtime, charge to 100 percent — the battery is a tool, not a museum piece.
+
+### Does wireless charging damage the battery?
+
+Not directly, but it is less efficient, so more energy becomes heat in the phone. Keeping coils aligned and the phone cool minimizes the extra ageing.
+
+### What do mAh and Wh mean, and which matters?
+
+Milliamp-hours measure charge; watt-hours measure energy (charge multiplied by voltage). Watt-hours are the fair comparison across devices, which is why laptops and airline rules use them.
+
+### When should I replace my battery?
+
+When health drops below about 80 percent, the device shuts down unexpectedly, or runtime no longer fits your day. A swollen battery should be replaced immediately and handled as hazardous waste.
+
+## Further reading
+
+- Wikipedia overview of lithium-ion batteries: https://en.wikipedia.org/wiki/Lithium-ion_battery
+- Battery University learning resources: https://batteryuniversity.com/
+- Apple support on iPhone battery health and charging: https://support.apple.com/en-us/108055
+- Google support on Pixel battery health: https://support.google.com/pixelphone/answer/6090612
+- Wikipedia overview of USB Power Delivery: https://en.wikipedia.org/wiki/USB_hardware#USB_Power_Delivery
+
+## Free tools to try
+
+- [Voice Recorder](https://meridianparagon.com/voice-recorder) — Record quick voice notes and reminders straight from your browser.
+- [Audio Trimmer](https://meridianparagon.com/audio-trimmer) — Cut unwanted sections from audio files before sharing them.
+- [Video Trimmer](https://meridianparagon.com/video-trimmer) — Trim the start and end of a video clip to the part that matters.
+- [Video To GIF](https://meridianparagon.com/video-to-gif) — Convert short video moments into shareable animated GIFs.
+- [Add Text To Video](https://meridianparagon.com/add-text-to-video) — Place titles and captions directly onto your video clips.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

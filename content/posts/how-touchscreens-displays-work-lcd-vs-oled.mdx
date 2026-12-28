@@ -1,0 +1,147 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Every display builds images from pixels, and most pixels mix red, green, and blue subpixels to create colour.
+- An LCD shines a backlight through liquid crystals that act as tiny shutters; an OLED pixel makes its own light and can switch completely off.
+- IPS, TN, and VA describe how LCD crystals are arranged, trading viewing angles, speed, and contrast against each other.
+- Most modern touchscreens sense the electrical effect of your finger on a transparent grid, rather than waiting for physical pressure.
+- Resolution, refresh rate, brightness, and colour accuracy matter together; a single headline number never tells the whole story.
+
+</Callout>
+
+A commuter in Tokyo checks a train time on a bright phone screen, a nurse in Nairobi reads a chart on a tablet, a designer in Berlin edits photos on a laptop, and a family in São Paulo watches a film on a living-room television. All four are looking at displays, and three of them are probably touching the glass to control it. Yet the glowing rectangle feels so ordinary that few people ask what is happening inside it. How does a flat sheet of glass produce moving colour, respond to a fingertip, and still sip power from a small battery?
+
+This article explains the physics in plain language: pixels, LCD versus OLED, confusing names such as AMOLED and QLED, touch sensing, and how refresh rate, brightness, and wear affect your choice.
+
+## Pixels and subpixels: the building blocks
+
+A pixel is the smallest picture element a display can control as a unit. A screen described as 1920 by 1080, often called Full HD, contains 1920 pixels across and 1080 down — a little over two million pixels in total. A 4K television at 3840 by 2160 has about 8.3 million. The graphics processor decides a colour for every pixel many times per second, and your visual system blends the grid into a continuous image.
+
+Most colour pixels are themselves divided into subpixels, usually one red, one green, and one blue. By varying the brightness of those three primaries, the display can approximate a wide range of colours, because human colour vision also begins with three types of cone cells sensitive roughly to red, green, and blue light. Full red plus full green looks yellow; all three at full strength look white; all three off should look black, although how black depends on the panel technology.
+
+Subpixel layout also matters. LCDs normally use equal red, green, and blue stripes, while many OLED phone panels make green subpixels more numerous, because eyes are especially sensitive to green detail and blue OLED material historically aged faster. At low resolutions this can fringe text edges, one reason high pixel density matters on phones.
+
+## How an LCD works
+
+LCD stands for liquid-crystal display. Liquid crystals are molecules that flow like a liquid but align in ordered patterns like a crystal, and crucially, an electric field can twist their alignment. An LCD does not produce its own light. Instead, a backlight behind the panel — in modern screens, an array of white LEDs, sometimes with a quantum-dot film for richer colour — shines forward through polarising filters, colour filters, and the liquid-crystal layer.
+
+Think of each subpixel as a tiny shutter: voltage rotates the crystals so more or less light passes, and a colour filter decides whether it emerges red, green, or blue. Because the backlight is shared, a dark scene must block light rather than stop making it, so some leaks through and blacks can look grey. Local dimming divides the backlight into independently controlled zones, but a zone is far larger than a pixel, so bright objects on dark backgrounds can show a halo, called blooming.
+
+### IPS, TN, and VA panels
+
+The three common LCD families differ in how crystals sit and move. TN (twisted nematic) panels switch quickly and are inexpensive, but colours shift badly at an angle. IPS (in-plane switching) gives wide viewing angles and stable colour, so it is standard for most laptops and colour-sensitive work, though its native contrast is modest. VA (vertical alignment) blocks light more effectively, delivering deeper blacks, but can smear dark moving scenes; many televisions use VA for that contrast.
+
+<Callout title="A shutter, not a lamp" tone="orange">
+The single most useful idea in this article is that an LCD pixel is a shutter in front of a lamp, while an OLED pixel is the lamp itself. Almost every difference — black level, thickness, power use with dark images, and the risk of permanent image retention — follows from that one distinction.
+</Callout>
+
+## How an OLED works
+
+OLED stands for organic light-emitting diode. Each subpixel contains organic compounds that emit light when current passes through them, so the panel is self-emissive: no backlight, no shutters, and no shared light to leak. A black pixel is simply off, which gives OLED effectively perfect black and extremely high contrast. Because there is no backlight unit, OLED panels can be thinner and even flexible, enabling curved screens and folding phones. Individual pixels also switch far faster than liquid crystals can rotate, so motion can look exceptionally clean.
+
+AMOLED adds an active matrix: a transistor backplane driving each pixel with precise current. Nearly every OLED phone screen is AMOLED; the term describes the driving method, while OLED describes the emitting material. Large OLED televisions vary in construction, but the self-emissive principle is the same.
+
+OLED is not magic. Organic emitters age, blue fastest, so manufacturers balance brightness, lifetime, and colour. Small highlights can be very bright, yet a full white screen is usually dimmer than on a good LCD, because lighting every pixel hard uses power and makes heat. A mostly black interface saves energy; a bright white page may use more than an equivalent LCD.
+
+### Mini-LED and QLED are still LCDs
+
+Two labels cause endless confusion. QLED is an LCD whose backlight passes through a quantum-dot film for purer colour and higher brightness; liquid-crystal shutters still form the image. Mini-LED is an LCD backlight of thousands of small LEDs in many local-dimming zones, improving contrast and reducing blooming. Neither is OLED, though both perform well in bright rooms and avoid permanent retention. Always ask: is each pixel its own light source, or is there a backlight behind shutters?
+
+## Comparing the technologies
+
+| Feature | LCD (IPS/TN/VA) | OLED / AMOLED |
+| --- | --- | --- |
+| Light source | Shared LED backlight | Each subpixel emits light |
+| Black level | Dark grey; better with local dimming | True black, pixel off |
+| Contrast | Moderate; VA and Mini-LED best | Extremely high |
+| Viewing angles | IPS wide, TN narrow, VA moderate | Very wide |
+| Response time | Slower; fast TN and IPS gaming panels exist | Extremely fast |
+| Full-screen brightness | Often higher | Often lower; high small-area peaks |
+| Power with dark content | Backlight still on | Very low |
+| Permanent retention risk | Very low | Possible with static images over years |
+| Typical strengths | Price, brightness, durability, large sizes | Contrast, thinness, motion, dark-room quality |
+
+## How touchscreens sense your finger
+
+A touchscreen is really two devices laminated together: the display underneath and a transparent touch sensor above or integrated into it. The dominant technology is capacitive touch. A grid of transparent conductors, commonly indium tin oxide, carries a small electrical field. Your body conducts electricity, so when a finger approaches, it changes the capacitance at nearby intersections of the grid. A touch controller chip scans the grid hundreds of times per second, measures those tiny changes, and calculates the position of each touch, often interpolating between intersections for smooth, sub-pixel tracking. This is why capacitive screens respond to a bare finger but not to an ordinary glove, and why they support multi-touch gestures such as pinch to zoom.
+
+Resistive touchscreens, still used on some industrial equipment, work mechanically: pressing pushes two conductive layers together, and the resulting voltage reveals the position. They work with gloves and styluses, but need pressure, usually handle one touch, and reduce clarity.
+
+Between sensor and software, the digitizer and controller firmware filter noise, reject palm contact, recognise stylus pressure and tilt, and report coordinates to the operating system. An unresponsive screen is often caused by software, a poor screen protector, water, or charger noise — not the panel itself.
+
+<Callout title="Why water confuses touchscreens" tone="green">
+Water conducts electricity, so raindrops and wet fingers can look like extra touches to a capacitive grid. Modern controllers use smarter signal processing to reject droplets, but no capacitive screen is perfectly reliable when soaked. Resistive and dedicated stylus systems remain more predictable in wet or gloved conditions.
+</Callout>
+
+## Refresh rate, resolution, and pixel density
+
+Refresh rate, in hertz, is how many new images per second a display can show. Sixty hertz was the old standard; phones and gaming monitors now offer 90, 120, or more, making scrolling smoother if the device renders frames that fast. Adaptive refresh (LTPO) slows the panel for static content to save power.
+
+Resolution only makes sense relative to size and distance, captured by pixels per inch (PPI). A 6.5-inch phone at 1080p is far denser than a 27-inch monitor at the same resolution. Beyond the point where pixels become invisible at your distance, extra resolution mainly costs power; for a television viewed from a sofa, contrast and brightness matter more than moving from 4K to 8K.
+
+## Brightness, HDR, and colour
+
+Brightness is measured in nits. An indoor laptop may be comfortable at 300 nits, while a phone in sunlight needs 1000 or more in bursts. High dynamic range (HDR) asks for bright highlights and dark shadows together, plus wider colour. OLED excels at HDR in a dark room; a bright Mini-LED television holds its own in sunlight. Gamuts such as sRGB and DCI-P3 describe reproducible colours, while accuracy — how faithfully colours match — matters as much for photography.
+
+Some OLED panels control low brightness by pulse-width modulation (PWM), switching pixels rapidly on and off; low-frequency flicker can bother sensitive users. Higher-frequency or DC-like dimming modes help, so check PWM behaviour if a phone hurts your eyes at low brightness.
+
+## Burn-in, wear, and care
+
+Burn-in is uneven ageing: pixels that showed a static bright element for thousands of hours emit slightly less light, leaving a faint ghost. Modern OLEDs fight this with pixel shifting, logo dimming, brightness limiting, and compensation cycles. For typical mixed use it is uncommon within a normal product life, but an all-day static dashboard is still a job for LCD. Temporary retention that fades in minutes is different and harmless.
+
+Care is common sense: use the lowest comfortable brightness, dark interfaces on OLED if you enjoy them, screen-off timeouts, and a soft microfibre cloth instead of harsh chemicals.
+
+## Common mistakes and myths
+
+The commonest mistake is comparing screens by one number while ignoring contrast, accuracy, reflectivity, and actual use. QLED and OLED are not rival versions of one thing: one is an LCD with a better backlight, the other self-emissive. Higher refresh rate does not improve a 24-frame-per-second film by itself. And capacitive touch senses electrical disturbance, not pressure, which is why a capacitive glove works and a plastic pen does not.
+
+## Choosing for phone, laptop, and television
+
+For a phone, OLED is now the default above the budget tier; a good IPS LCD remains serviceable and cheaper to repair. For an all-day work laptop, matte IPS or Mini-LED is often practical, while OLED laptops shine for media and creative work. For a television, decide by room: OLED for dark-room films, bright Mini-LED for sunlit rooms and static news graphics. Look at the screen in person if you can.
+
+## Frequently asked questions
+
+### Is OLED always better than LCD?
+
+No. OLED wins on contrast, black level, viewing angles, and response time, while LCD often wins on full-screen brightness, price at large sizes, and immunity to permanent retention. The better choice depends on room lighting, content, and budget.
+
+### What is the difference between OLED and AMOLED?
+
+OLED is the light-emitting technology; AMOLED means the panel uses an active-matrix transistor backplane to drive each pixel. Essentially all modern OLED phone screens are AMOLED, so the labels usually describe the same product.
+
+### Why does my touchscreen not work with gloves?
+
+Capacitive sensors detect the electrical effect of a conductive finger. Ordinary gloves insulate your finger from the grid, so nothing registers. Gloves with conductive fingertips, or resistive screens, solve the problem.
+
+### Does a 120 Hz screen make everything smoother?
+
+It makes scrolling, animation, and games smoother when the software renders enough frames. It does not add detail to a 24-frame-per-second film, and it uses more power unless the refresh rate adapts to content.
+
+### How worried should I be about OLED burn-in?
+
+For normal mixed use with modern protections, visible burn-in is uncommon. Risk rises with static bright elements shown for many hours daily at high brightness over years, which is why dashboards and signage still favour LCD.
+
+### What does HDR actually require from a display?
+
+HDR content carries a wider range of brightness and colour than standard video. The display needs enough peak brightness, deep blacks, wide colour gamut, and good tone mapping to show that range convincingly; an HDR logo alone guarantees little.
+
+## Further reading
+
+- [Liquid-crystal display — Wikipedia](https://en.wikipedia.org/wiki/Liquid-crystal_display)
+- [OLED — Wikipedia](https://en.wikipedia.org/wiki/OLED)
+- [AMOLED — Wikipedia](https://en.wikipedia.org/wiki/AMOLED)
+- [Touchscreen — Wikipedia](https://en.wikipedia.org/wiki/Touchscreen)
+- [Refresh rate — Wikipedia](https://en.wikipedia.org/wiki/Refresh_rate)
+
+## Free tools to try
+
+- [Color Picker](https://meridianparagon.com/color-picker) — Pick colours and copy their values to see how red, green, and blue combine.
+- [Contrast Checker](https://meridianparagon.com/contrast-checker) — Check whether text and background colours contrast enough to read comfortably.
+- [Image Resizer](https://meridianparagon.com/image-resizer) — Resize images to match the pixel dimensions of a phone, laptop, or television screen.
+- [Image Cropper](https://meridianparagon.com/image-cropper) — Crop images to the aspect ratio your display or wallpaper needs.
+- [Placeholder Image Generator](https://meridianparagon.com/placeholder-image-generator) — Generate placeholder images at exact sizes while designing layouts for different screens.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

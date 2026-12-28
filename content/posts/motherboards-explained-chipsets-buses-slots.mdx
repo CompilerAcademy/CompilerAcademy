@@ -1,0 +1,165 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- The motherboard connects the processor, memory, storage, graphics card, and peripherals into one working system.
+- Form factor, CPU socket, and chipset decide what fits, what features you get, and what upgrades remain possible.
+- Buses are the pathways between components; modern systems rely mainly on PCIe lanes, memory channels, USB, and SATA.
+- Slots only help if the lanes, power delivery, firmware, and physical clearances behind them match your parts.
+- Most compatibility problems are predictable: check socket, chipset support, memory type, lane sharing, case size, and power before buying.
+
+</Callout>
+
+Open almost any desktop computer — a gaming PC in Berlin, an office workstation in Nairobi, a school lab machine in Manila — and the largest board inside is the motherboard. The processor, memory, graphics card, storage drives, and fans all plug into it. It can look like a passive tray, but it distributes power, routes high-speed signals, hosts the firmware that starts the machine, and quietly sets limits on speed, expansion, and upgrades.
+
+This article explains what a motherboard does, how chipsets and buses work, and how to read slots and connectors without guesswork, whether you are building your first PC or upgrading an ageing office machine.
+
+## What a motherboard does
+
+A motherboard is a printed circuit board (PCB) of layered fibreglass and copper traces. Those traces carry power and signals at billions of cycles per second between sockets, slots, chips, and connectors. Underneath the marketing names, the board performs five jobs: it **connects** components so they can exchange data; it **delivers and regulates power**, converting the power supply's voltages into the precise voltages each chip needs; it provides **expansion** through slots and ports; it hosts **firmware** (BIOS or UEFI on a small flash chip) that initialises hardware before the operating system loads; and it provides **timing and control**, coordinating clocks, fans, sensors, and power states.
+
+## Form factors: ATX, microATX, and Mini-ITX
+
+The form factor describes the board's size and mounting-hole pattern, which determines which cases it fits and how much room exists for slots.
+
+| Form factor | Typical size | Expansion slots | Common use |
+| --- | --- | --- | --- |
+| ATX | 305 × 244 mm | Up to 7 | Full-size gaming and workstation builds |
+| microATX (mATX) | 244 × 244 mm | Up to 4 | Compact desktops, office PCs, budget builds |
+| Mini-ITX (ITX) | 170 × 170 mm | 1 | Small-form-factor and living-room PCs |
+
+ATX boards offer the most slots, storage connectors, and cooling room. microATX keeps most essential features in a smaller, often cheaper package and is the practical sweet spot for many people. Mini-ITX squeezes a full computer into a tiny footprint, but with one PCIe slot, usually two memory slots, and tighter thermal limits.
+
+Match the form factor to the case first — an ATX case usually accepts smaller boards, but a Mini-ITX case will never accept an ATX board.
+
+## The CPU socket
+
+The processor sits in a socket with hundreds or thousands of contacts. Intel and AMD use different sockets, and each generation may introduce a new one. A processor only fits the socket it was designed for, and even then the chipset and firmware must support that specific model.
+
+In a land grid array (LGA) socket the pins are in the socket and flat contacts are on the processor; in pin grid array (PGA) designs the pins are on the processor itself. Either way, the contacts carry power, memory signals, and PCIe lanes, so a bent pin can cause anything from a missing memory channel to a machine that will not start.
+
+## The chipset: traffic manager and feature gatekeeper
+
+Modern processors already contain the memory controller, many PCIe lanes, integrated graphics, and USB controllers. The chipset — the secondary chip, often under a small heatsink, behind names such as B650, X670, B760, or Z790 — expands connectivity from there. It connects to the processor over a dedicated high-speed link and typically provides extra PCIe lanes, USB ports, SATA ports, networking, and audio. It also influences overclocking support, memory profiles, the number of fast storage slots, and how lanes are shared.
+
+<Callout title="Lanes are a budget, not just a slot count" tone="orange">
+A board can physically have three long PCIe slots and several M.2 sockets without enough lanes to run all of them at full speed. Manufacturers use lane sharing: populating one slot may slow another or disable a SATA port. The specification page and manual state these rules — check them before assuming every connector works at once.
+</Callout>
+
+## Power delivery: the VRM
+
+Processors demand large currents at low voltages, changing in microseconds as workloads start and stop. The voltage regulator module (VRM) — rows of components around the CPU socket, often under finned heatsinks — converts the power supply's 12-volt output into the roughly 1-volt supply the processor core needs.
+
+The VRM works in phases, like several workers sharing a heavy load in rotation. More capable phases with better components and cooling deliver cleaner power and sustain high boost clocks. A weak VRM paired with a power-hungry processor can throttle, become unstable under load, or age quickly, even though the machine boots and browses perfectly well. Match power delivery to the processor class you intend to run, including realistic upgrades, and ensure case airflow reaches the VRM heatsinks.
+
+## Memory slots and channels
+
+Desktop boards provide two or four DIMM slots. The processor's memory controller typically supports two channels, and two sticks in the correct slots — usually the second and fourth from the processor, as the manual specifies — double available bandwidth versus a single stick. That matters for integrated graphics, games, and many productivity workloads.
+
+Memory generations are not interchangeable: DDR4 and DDR5 have different notches and electrical requirements, and a board accepts only one type. Capacity limits, maximum speeds, and ECC support vary by board and processor. Buy kits on the manufacturer's qualified vendor list (QVL) when possible, install matched pairs, and remember advertised high speeds usually require enabling a profile such as XMP or EXPO in firmware.
+
+## PCIe slots and lanes
+
+PCI Express (PCIe) is the main expansion standard. A connection consists of lanes, each a serial pathway carrying data both ways. Slots are described by lane count: x1, x4, x8, and x16. The graphics card normally occupies the top x16 slot wired directly to the processor.
+
+Each PCIe generation roughly doubles per-lane bandwidth: 3.0 provides about 1 GB/s per lane, 4.0 about 2 GB/s, and 5.0 about 4 GB/s. A card in an x8 slot of a newer generation may therefore match an x16 slot of the previous one. Devices negotiate the highest speed both sides support, so new cards work in old slots at the slower common speed. Always ask: how many lanes does the slot actually have (a long slot may be wired for only x4), which chip provides them, and what slows or disables when it is populated?
+
+## Storage connectors: M.2, NVMe, and SATA
+
+M.2 sockets hold compact SSDs. An M.2 drive using NVMe over PCIe lanes reaches gigabytes per second. Sockets differ in supported lengths (commonly 2280: 22 mm wide, 80 mm long) and lane count; an x2 socket caps an x4 drive at half its potential bandwidth.
+
+SATA ports remain for 2.5-inch and 3.5-inch drives, including large hard disks for bulk storage in homes, studios, and small offices worldwide. SATA tops out around 550 MB/s — plenty for documents, media, and backups, far slower than NVMe for operating systems and applications.
+
+## Buses explained
+
+A bus is a shared communication pathway. Early computers used one main bus every device took turns on, creating bottlenecks as speeds rose. Modern boards use a hierarchy of point-to-point links, but the concept still explains how data moves.
+
+The memory bus connects the processor to RAM, optimised for low latency and huge bandwidth. PCIe links connect graphics and storage with serial lanes optimised for scalability. USB serves external peripherals, with hubs sharing bandwidth among devices. SATA is a dedicated link per drive. Even fan headers and temperature sensors use low-speed buses such as I2C.
+
+## Rear I/O and internal headers
+
+The rear panel groups external connectors: USB ports of several speeds, display outputs for integrated graphics, Ethernet, Wi-Fi antenna connectors, and audio jacks. Newer boards add USB-C, sometimes with USB4 or Thunderbolt for docks and fast external storage.
+
+Inside, headers connect front USB and audio ports, power and reset buttons, lights, fans, pumps, and RGB lighting.
+
+## BIOS and UEFI firmware
+
+At power-on, firmware on a flash chip runs first. Modern UEFI initialises the processor, memory, and devices, offers a graphical setup screen, enforces Secure Boot, and hands control to the operating system. Settings control boot order, memory profiles, fan curves, virtualisation, and power limits.
+
+Updates add processor support, fix bugs, and improve memory compatibility and security. Because a power failure mid-update can corrupt firmware, many boards include recovery features such as dual chips or a flashback button that updates without a processor installed — especially useful when a new CPU generation launches.
+
+## A realistic example
+
+Consider a freelance video editor in Warsaw building a compact workstation. She chooses microATX for her limited desk space, but checks what matters: a socket with an upgrade path, a chipset with two full-speed M.2 sockets for project and cache drives, 2.5-gigabit Ethernet for network storage, USB-C for card readers, and a VRM comfortable with next year's planned processor. From the block diagram she confirms the second M.2 socket will not disable the SATA port holding her archive disk, installs matched memory in the recommended slots, and updates firmware before enabling the memory profile.
+
+## Choosing a motherboard: compatibility checklist
+
+- **Socket and chipset:** the processor appears on the board's support list, with firmware you can realistically install.
+- **Form factor and case:** the board fits, and large cards and coolers clear memory slots and heatsinks.
+- **Memory:** correct generation, enough slots and capacity, QVL kits where possible.
+- **Storage:** enough M.2 sockets at the lane widths you need, plus SATA for existing drives, sharing rules understood.
+- **Expansion:** PCIe slots wired with sufficient lanes, now and for plausible upgrades.
+- **Connectivity:** USB types and counts, Ethernet speed, Wi-Fi, and display outputs matching your gear.
+- **Power and cooling:** VRM suited to the processor class, fan headers for your layout.
+- **Headers:** front-panel USB-C, audio, and lighting connectors matching the case.
+
+<Callout title="The manual is part of the product" tone="green">
+Manufacturers publish full manuals and support lists online before purchase. Five minutes with the block diagram, memory slot diagram, and lane-sharing table prevents most returns and almost all "it fits but does not work" surprises.
+</Callout>
+
+## Common mistakes and myths
+
+**"More expensive means faster."** With the same processor and memory, most boards perform within a few percent. Extra money buys features, connectivity, and power headroom, not magic speed.
+
+**"Any board with the right socket works."** Chipset limits, firmware, and power delivery still apply; a board may accept a processor it cannot properly power or initialise without an update.
+
+**"Fill every slot."** Populating all memory slots can reduce achievable speed, and filling every connector triggers lane-sharing compromises. Plan capacity and features rather than maximising blindly.
+
+**"The chipset is the processor."** The chipset supports the processor; computing happens in the CPU. Confusing them leads to misreading specifications.
+
+## Troubleshooting basics
+
+Many boards include status LEDs labelled CPU, DRAM, VGA, and BOOT that light where startup stalls; higher-end models show two-digit error codes. Fans spinning with no display often means memory seated imperfectly, a display cable in the motherboard instead of the graphics card, or firmware settings needing a reset.
+
+Work methodically: reseat memory and power connectors, try one stick in the recommended slot, remove non-essential cards and drives, and clear CMOS. Check the processor power cable near the socket — separate from the main 24-pin connector — is fully inserted; forgetting it is a classic first-build error.
+
+## Frequently asked questions
+
+### Does the motherboard affect gaming performance?
+
+Indirectly. It determines memory speed support, PCIe generation and lanes, processor power limits, and upgrade options. Between competent boards running identical parts, frame-rate differences are small; the board's influence is enabling or restricting the rest of the system.
+
+### Can I upgrade my processor without changing the motherboard?
+
+Sometimes. If the new processor shares the socket, appears on the support list, and the VRM can power it, a firmware update may suffice. Check the manufacturer's CPU support list for your exact board revision first.
+
+### How many M.2 slots do I need?
+
+One for the operating system satisfies most people; a second separates projects, games, or cache. Confirm lane widths and sharing rules rather than counting sockets.
+
+### Is Mini-ITX good for a first build?
+
+It can be, but tight clearances, one expansion slot, and limited cooling make it less forgiving. microATX usually offers an easier first build with room to grow.
+
+### Should I update the BIOS or UEFI firmware?
+
+Update when release notes fix your problem, add support for planned hardware, or address security. Follow instructions exactly, ensure stable power, and note current settings, since updates usually reset them.
+
+## Further reading
+
+- [Motherboard — Wikipedia](https://en.wikipedia.org/wiki/Motherboard)
+- [PCI Express — Wikipedia](https://en.wikipedia.org/wiki/PCI_Express)
+- [PCI-SIG, the organisation behind the PCIe standard](https://pcisig.com/)
+- [USB Implementers Forum](https://www.usb.org/)
+- [Intel support and product specifications](https://www.intel.com/content/www/us/en/support.html)
+
+## Free tools to try
+
+- [User Agent Detector](https://meridianparagon.com/user-agent-detector) — see exactly what your browser reports to websites.
+- [Fake Data Generator](https://meridianparagon.com/fake-data-generator) — create realistic test data for development and demos.
+- [Gitignore Generator](https://meridianparagon.com/gitignore-generator) — build a clean .gitignore for your next project.
+- [Slug Generator](https://meridianparagon.com/slug-generator) — turn titles into tidy, URL-friendly slugs.
+- [Lorem Ipsum Generator](https://meridianparagon.com/lorem-ipsum-generator) — generate placeholder text for layouts and mockups.
+
+*Written by the Compiler Academy team.*
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

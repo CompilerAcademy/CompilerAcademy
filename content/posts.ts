@@ -1,3 +1,7 @@
+import HowBatteriesChargingWorkPhonesLaptops from './posts/how-batteries-charging-work-phones-laptops.mdx';
+import UsbHdmiThunderboltPortsCablesExplained from './posts/usb-hdmi-thunderbolt-ports-cables-explained.mdx';
+import HowTouchscreensDisplaysWorkLcdVsOled from './posts/how-touchscreens-displays-work-lcd-vs-oled.mdx';
+import MotherboardsExplainedChipsetsBusesSlots from './posts/motherboards-explained-chipsets-buses-slots.mdx';
 import WhatIsGpuVsCpu from './posts/what-is-gpu-vs-cpu.mdx';
 import RamVsRomVsCacheMemoryHierarchy from './posts/ram-vs-rom-vs-cache-memory-hierarchy.mdx';
 import HowSsdsHardDrivesStoreData from './posts/how-ssds-hard-drives-store-data.mdx';
@@ -35,12 +39,44 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    slug: "how-batteries-charging-work-phones-laptops",
+    tags: ["battery", "charging", "lithium ion", "usb pd"],
+    title: "How Batteries and Charging Work in Phones and Laptops",
+    description: "Lithium-ion batteries explained: chemistry, capacity, fast charging, wireless charging, battery health, and how to make yours last.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/how-batteries-charging-work-phones-laptops.jpg", featured: true, popular: 108, Content: HowBatteriesChargingWorkPhonesLaptops,
+  },
+  {
+    slug: "usb-hdmi-thunderbolt-ports-cables-explained",
+    tags: ["usb", "hdmi", "thunderbolt", "usb-c", "cables"],
+    title: "USB, HDMI, and Thunderbolt: Ports and Cables Explained",
+    description: "USB-C, HDMI, and Thunderbolt explained: connector vs protocol, speeds, power delivery, docks, and choosing the right cable.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/usb-hdmi-thunderbolt-ports-cables-explained.jpg", popular: 107, Content: UsbHdmiThunderboltPortsCablesExplained,
+  },
+  {
+    slug: "how-touchscreens-displays-work-lcd-vs-oled",
+    tags: ["touchscreen", "lcd", "oled", "displays"],
+    title: "How Touchscreens and Displays Work (LCD vs OLED)",
+    description: "How LCD and OLED displays and capacitive touchscreens work: pixels, backlights, refresh rate, HDR, burn-in, and choosing a screen.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/how-touchscreens-displays-work-lcd-vs-oled.jpg", popular: 106, Content: HowTouchscreensDisplaysWorkLcdVsOled,
+  },
+  {
+    slug: "motherboards-explained-chipsets-buses-slots",
+    tags: ["motherboard", "chipset", "pcie", "computer fundamentals"],
+    title: "Motherboards Explained: Chipsets, Buses, and Slots",
+    description: "Motherboards explained: form factors, sockets, chipsets, PCIe lanes, RAM slots, M.2, VRM, and how to choose a compatible board.",
+    category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/motherboards-explained-chipsets-buses-slots.jpg", popular: 105, Content: MotherboardsExplainedChipsetsBusesSlots,
+  },
+  {
     slug: "what-is-gpu-vs-cpu",
     tags: ["gpu", "cpu", "graphics", "computer fundamentals"],
     title: "What Is a GPU and How Is It Different from a CPU?",
     description: "CPU vs GPU explained: serial and parallel computing, cores, shaders, VRAM, and when a graphics card is worth it.",
     category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
-    authorInitials: 'CA', image: "/images/what-is-gpu-vs-cpu.jpg", featured: true, popular: 104, Content: WhatIsGpuVsCpu,
+    authorInitials: 'CA', image: "/images/what-is-gpu-vs-cpu.jpg", popular: 104, Content: WhatIsGpuVsCpu,
   },
   {
     slug: "ram-vs-rom-vs-cache-memory-hierarchy",

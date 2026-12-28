@@ -63,7 +63,12 @@ Project: Boss's original Next.js + MDX design (original v1.5.0), restored 2026-1
 | 13 | 2026-12-28 | ram-vs-rom-vs-cache-memory-hierarchy | RAM vs ROM vs Cache: The Memory Hierarchy | Computer Fundamentals | 2,365 | written (batch 2) |
 | 14 | 2026-12-28 | what-is-gpu-vs-cpu | What Is a GPU and How Is It Different from a CPU? | Computer Fundamentals | 2,393 | written (batch 2) |
 
-Progress: **14 / 1,000**.
+| 15 | 2026-12-28 | motherboards-explained-chipsets-buses-slots | Motherboards Explained: Chipsets, Buses, and Slots | Computer Fundamentals | 2,309 | written (batch 3) |
+| 16 | 2026-12-28 | how-touchscreens-displays-work-lcd-vs-oled | How Touchscreens and Displays Work (LCD vs OLED) | Computer Fundamentals | 2,365 | written (batch 3) |
+| 17 | 2026-12-28 | usb-hdmi-thunderbolt-ports-cables-explained | USB, HDMI, and Thunderbolt: Ports and Cables Explained | Computer Fundamentals | 2,393 | written (batch 3) |
+| 18 | 2026-12-28 | how-batteries-charging-work-phones-laptops | How Batteries and Charging Work in Phones and Laptops | Computer Fundamentals | 2,341 | written (batch 3) |
+
+Progress: **18 / 1,000**.
 
 ## Tool-link rotation state
 
@@ -81,6 +86,12 @@ Progress: **14 / 1,000**.
   text-diff, remove-duplicate-lines, whitespace-cleaner, image-editor, photo-filters,
   gradient-maker, palette-generator, video-compressor. Each post has its own distinct
   generated hero image (Boss's rule, 2026-12-28).
+- Batch 3 used: user-agent-detector, fake-data-generator, gitignore-generator,
+  slug-generator, lorem-ipsum-generator, color-picker, contrast-checker,
+  image-resizer, image-cropper, placeholder-image-generator, screen-recorder,
+  video-converter, audio-converter, gif-maker, add-subtitles-to-video,
+  voice-recorder, audio-trimmer, video-trimmer, video-to-gif, add-text-to-video.
+  Each post has its own distinct generated hero image (Boss's rule, 2026-12-28).
 - Next batches: prefer related tools not used in the previous batch; when a category's
   related pool is exhausted, restart its cycle. Never link interest/APR/loan calculators.
 
@@ -91,10 +102,10 @@ Progress: **14 / 1,000**.
 12. How SSDs and Hard Drives Store Your Data — done (batch 2, 2026-12-28)
 13. RAM vs ROM vs Cache: The Memory Hierarchy — done (batch 2, 2026-12-28)
 14. What Is a GPU and How Is It Different from a CPU? — done (batch 2, 2026-12-28)
-15. Motherboards Explained: Chipsets, Buses, and Slots
-16. How Touchscreens and Displays Work (LCD vs OLED)
-17. USB, HDMI, and Thunderbolt: Ports and Cables Explained
-18. How Batteries and Charging Work in Phones and Laptops
+15. Motherboards Explained: Chipsets, Buses, and Slots — done (batch 3, 2026-12-28)
+16. How Touchscreens and Displays Work (LCD vs OLED) — done (batch 3, 2026-12-28)
+17. USB, HDMI, and Thunderbolt: Ports and Cables Explained — done (batch 3, 2026-12-28)
+18. How Batteries and Charging Work in Phones and Laptops — done (batch 3, 2026-12-28)
 19. Boot Process Explained: From Power Button to Desktop
 20. Virtual Memory and Swap: When RAM Runs Out
 
