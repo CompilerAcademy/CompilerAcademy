@@ -1,3 +1,11 @@
+import MeridianparagonQrBarcodeToolsEncoding from './posts/meridianparagon-qr-barcode-tools-encoding.mdx';
+import BuildingToolboxLikeMeridianparagonArchitecture from './posts/building-toolbox-like-meridianparagon-architecture.mdx';
+import MeridianparagonNetworkSeoToolsWebsiteOwners from './posts/meridianparagon-network-seo-tools-website-owners.mdx';
+import MeridianparagonAiToolsExplained from './posts/meridianparagon-ai-tools-explained.mdx';
+import MeridianparagonImageToolsCompressionTech from './posts/meridianparagon-image-tools-compression-tech.mdx';
+import HowMeridianparagonPdfToolsProcessFilesInBrowser from './posts/how-meridianparagon-pdf-tools-process-files-in-browser.mdx';
+import MeridianparagonDeveloperToolsJsonRegexCode from './posts/meridianparagon-developer-tools-json-regex-code.mdx';
+import InsideMeridianparagonHow383BrowserToolsWork from './posts/inside-meridianparagon-how-383-browser-tools-work.mdx';
 import HowBatteriesChargingWorkPhonesLaptops from './posts/how-batteries-charging-work-phones-laptops.mdx';
 import UsbHdmiThunderboltPortsCablesExplained from './posts/usb-hdmi-thunderbolt-ports-cables-explained.mdx';
 import HowTouchscreensDisplaysWorkLcdVsOled from './posts/how-touchscreens-displays-work-lcd-vs-oled.mdx';
@@ -39,12 +47,76 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    slug: "meridianparagon-qr-barcode-tools-encoding",
+    tags: ["meridianparagon", "qr code", "barcode", "encoding"],
+    title: "MeridianParagon QR and Barcode Tools: How the Encoding Works",
+    description: "How QR codes and barcodes encode data: modules, error correction, static vs dynamic codes, check digits, scanning, and safe use with MeridianParagon tools.",
+    category: "Computer Fundamentals", date: "2026-12-30", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/meridianparagon-qr-barcode-tools-encoding.jpg", featured: true, popular: 116, Content: MeridianparagonQrBarcodeToolsEncoding,
+  },
+  {
+    slug: "building-toolbox-like-meridianparagon-architecture",
+    tags: ["meridianparagon", "architecture", "webassembly", "static sites"],
+    title: "Building a Toolbox Like MeridianParagon: Architecture Lessons",
+    description: "Architecture lessons from a 383-tool browser toolbox like MeridianParagon: static pages, shared shells, client-side processing, SEO, performance and security.",
+    category: "Programming", date: "2026-12-30", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/building-toolbox-like-meridianparagon-architecture.jpg", popular: 115, Content: BuildingToolboxLikeMeridianparagonArchitecture,
+  },
+  {
+    slug: "meridianparagon-network-seo-tools-website-owners",
+    tags: ["meridianparagon", "dns", "seo", "website tools"],
+    title: "MeridianParagon Network and SEO Tools for Website Owners",
+    description: "MeridianParagon network and SEO tools explained: DNS records, redirects, TLS, meta tags, Open Graph, robots.txt, sitemaps and SERP previews.",
+    category: "Networking", date: "2026-12-30", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/meridianparagon-network-seo-tools-website-owners.jpg", popular: 114, Content: MeridianparagonNetworkSeoToolsWebsiteOwners,
+  },
+  {
+    slug: "meridianparagon-ai-tools-explained",
+    tags: ["meridianparagon", "ai tools", "ocr", "machine learning"],
+    title: "MeridianParagon AI Tools: What They Do and How to Use Them Well",
+    description: "MeridianParagon AI tools explained: background removal, face blur, OCR, grammar and summarization, browser inference, limits, privacy and good workflows.",
+    category: "Artificial Intelligence", date: "2026-12-30", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/meridianparagon-ai-tools-explained.jpg", popular: 113, Content: MeridianparagonAiToolsExplained,
+  },
+  {
+    slug: "meridianparagon-image-tools-compression-tech",
+    tags: ["meridianparagon", "image compression", "jpeg", "webp"],
+    title: "MeridianParagon Image Tools and the Tech Behind Compression",
+    description: "How MeridianParagon free online tools compress, resize, convert and clean up images, and the JPEG, WebP, PNG and HEIC science behind smaller files.",
+    category: "Computer Fundamentals", date: "2026-12-29", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/meridianparagon-image-tools-compression-tech.jpg", popular: 112, Content: MeridianparagonImageToolsCompressionTech,
+  },
+  {
+    slug: "how-meridianparagon-pdf-tools-process-files-in-browser",
+    tags: ["meridianparagon", "pdf tools", "browser", "privacy"],
+    title: "How MeridianParagon PDF Tools Process Files in Your Browser",
+    description: "Inside MeridianParagon PDF tools: PDF internals, the File API, Web Workers and OCR, plus honest privacy checks before you process sensitive documents.",
+    category: "Computer Fundamentals", date: "2026-12-29", readTime: 11, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/how-meridianparagon-pdf-tools-process-files-in-browser.jpg", popular: 111, Content: HowMeridianparagonPdfToolsProcessFilesInBrowser,
+  },
+  {
+    slug: "meridianparagon-developer-tools-json-regex-code",
+    tags: ["meridianparagon", "developer tools", "json", "regex"],
+    title: "MeridianParagon Developer Tools: JSON, Regex and Code Utilities Explained",
+    description: "MeridianParagon developer tools explained: JSON formatting and validation, regex testing, code utilities, JWT safety, and when browser tools beat installs.",
+    category: "Programming", date: "2026-12-29", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/meridianparagon-developer-tools-json-regex-code.jpg", popular: 110, Content: MeridianparagonDeveloperToolsJsonRegexCode,
+  },
+  {
+    slug: "inside-meridianparagon-how-383-browser-tools-work",
+    tags: ["meridianparagon", "browser tools", "webassembly", "free online tools"],
+    title: "Inside MeridianParagon: How 383 Browser Tools Work Without Installs",
+    description: "Inside MeridianParagon at meridianparagon.com: how 383 free online tools run in your browser with JavaScript, WebAssembly, Web Workers and the File API.",
+    category: "Programming", date: "2026-12-29", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/inside-meridianparagon-how-383-browser-tools-work.jpg", popular: 109, Content: InsideMeridianparagonHow383BrowserToolsWork,
+  },
+  {
     slug: "how-batteries-charging-work-phones-laptops",
     tags: ["battery", "charging", "lithium ion", "usb pd"],
     title: "How Batteries and Charging Work in Phones and Laptops",
     description: "Lithium-ion batteries explained: chemistry, capacity, fast charging, wireless charging, battery health, and how to make yours last.",
     category: "Computer Fundamentals", date: "2026-12-28", readTime: 12, author: 'Compiler Academy Team',
-    authorInitials: 'CA', image: "/images/how-batteries-charging-work-phones-laptops.jpg", featured: true, popular: 108, Content: HowBatteriesChargingWorkPhonesLaptops,
+    authorInitials: 'CA', image: "/images/how-batteries-charging-work-phones-laptops.jpg", popular: 108, Content: HowBatteriesChargingWorkPhonesLaptops,
   },
   {
     slug: "usb-hdmi-thunderbolt-ports-cables-explained",
