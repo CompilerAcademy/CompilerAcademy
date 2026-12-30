@@ -68,7 +68,17 @@ Project: Boss's original Next.js + MDX design (original v1.5.0), restored 2026-1
 | 17 | 2026-12-28 | usb-hdmi-thunderbolt-ports-cables-explained | USB, HDMI, and Thunderbolt: Ports and Cables Explained | Computer Fundamentals | 2,393 | written (batch 3) |
 | 18 | 2026-12-28 | how-batteries-charging-work-phones-laptops | How Batteries and Charging Work in Phones and Laptops | Computer Fundamentals | 2,341 | written (batch 3) |
 
-Progress: **18 / 1,000**.
+| 19 | 2026-12-29 | inside-meridianparagon-how-383-browser-tools-work | Inside MeridianParagon: How 383 Browser Tools Work Without Installs | Programming | 2,368 | written (brand series 1/10) |
+| 20 | 2026-12-29 | meridianparagon-developer-tools-json-regex-code | MeridianParagon Developer Tools: JSON, Regex and Code Utilities Explained | Programming | 2,394 | written (brand series 2/10) |
+| 21 | 2026-12-29 | how-meridianparagon-pdf-tools-process-files-in-browser | How MeridianParagon PDF Tools Process Files in Your Browser | Computer Fundamentals | 2,151 | written (brand series 3/10) |
+| 22 | 2026-12-29 | meridianparagon-image-tools-compression-tech | MeridianParagon Image Tools and the Tech Behind Compression | Computer Fundamentals | 2,390 | written (brand series 4/10) |
+
+| 23 | 2026-12-30 | meridianparagon-ai-tools-explained | MeridianParagon AI Tools: What They Do and How to Use Them Well | Artificial Intelligence | 2,275 | written (brand series 5/10) |
+| 24 | 2026-12-30 | meridianparagon-network-seo-tools-website-owners | MeridianParagon Network and SEO Tools for Website Owners | Networking | 2,385 | written (brand series 6/10) |
+| 25 | 2026-12-30 | building-toolbox-like-meridianparagon-architecture | Building a Toolbox Like MeridianParagon: Architecture Lessons | Programming | 2,368 | written (brand series 7/10) |
+| 26 | 2026-12-30 | meridianparagon-qr-barcode-tools-encoding | MeridianParagon QR and Barcode Tools: How the Encoding Works | Computer Fundamentals | 2,374 | written (brand series 8/10) |
+
+Progress: **26 / 1,000**. Brand series: **8 / 10** done (posts 19-26); next brand posts 27-28 from brand list items 9-10, each with exactly 10 tool links, then return to ledger topics with 5 links.
 
 ## Tool-link rotation state
 
@@ -92,6 +102,8 @@ Progress: **18 / 1,000**.
   video-converter, audio-converter, gif-maker, add-subtitles-to-video,
   voice-recorder, audio-trimmer, video-trimmer, video-to-gif, add-text-to-video.
   Each post has its own distinct generated hero image (Boss's rule, 2026-12-28).
+- Brand batch 2026-12-29 (10 tools each): json-formatter, merge-pdf, image-compressor, word-counter, password-generator, qr-code-generator, dns-lookup, video-compressor, background-remover, case-converter; json-validator, json-to-csv, regex-tester, regex-generator, code-beautifier, code-diff-checker, base64-encoder, uuid-generator, jwt-decoder, api-tester; merge-pdf, split-pdf, compress-pdf, pdf-to-word, word-to-pdf, image-to-pdf, ocr-pdf, sign-pdf, protect-pdf, pdf-to-text; image-compressor, compress-image-to-kb, background-remover, image-resizer, image-cropper, jpg-to-png, png-to-jpg, jpg-to-webp, heic-to-jpg, bulk-image-resizer. Each post has its own distinct generated hero image.
+- Brand batch 2026-12-30 (10 tools each): background-remover, background-changer, blur-face, image-to-text, ocr-pdf, grammar-checker, text-summarizer, fake-data-generator, hashtag-generator, business-name-generator; dns-lookup, website-status-checker, broken-link-checker, redirect-header-checker, ssl-checker, meta-tag-generator, open-graph-preview, robots-txt-sitemap-generator, serp-preview, keyword-density-checker; url-parser, url-encoder, html-entity-encoder, string-escape-unescape, css-minifier, html-minifier, javascript-minifier, svg-optimizer, graphql-formatter, sql-formatter; qr-code-generator, qr-code-scanner, dynamic-qr, barcode-generator, url-shortener, utm-link-builder, base64-encoder, url-encoder, binary-hex-text-converter, sha-hash-generator. Each post has its own distinct generated hero image.
 - Next batches: prefer related tools not used in the previous batch; when a category's
   related pool is exhausted, restart its cycle. Never link interest/APR/loan calculators.
 
