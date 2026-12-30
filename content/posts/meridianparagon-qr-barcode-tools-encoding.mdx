@@ -1,0 +1,167 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A QR code is a structured grid of modules storing data, format information, and mathematical redundancy so a camera can rebuild the message.
+- Numeric, alphanumeric, and byte modes pack text at different densities; Reed-Solomon error correction at levels L, M, Q, and H decides how much damage a code can survive.
+- Static QR codes hold the final payload directly. Dynamic QR codes hold a short redirect address, so the destination can change after printing.
+- EAN-13, UPC, and Code 128 barcodes identify products and packages, helped by check digits that catch many errors.
+- MeridianParagon free online tools on meridianparagon.com cover generating, scanning, shortening links, and UTM tracking.
+
+</Callout>
+
+A cafe in Lisbon prints a small square on its table tents so guests can open the menu. A pharmacy in Nairobi labels shelves with barcodes a till reads instantly. A conference in Singapore puts a code on every badge so attendees can exchange contact details without typing. Each is a printed pattern a camera turns back into exact data, even when small, tilted, or partly covered.
+
+This guide explains how QR encoding works, how barcodes differ, what happens during scanning, how to print codes that survive the real world, and how to stay safe. It also shows where the MeridianParagon tools fit, because MeridianParagon free online tools on meridianparagon.com are built for creating a code, checking a code, shortening its address, and measuring its use.
+
+## What a QR code really is
+
+QR stands for Quick Response, a name chosen when the format was created in Japan in the 1990s for tracking vehicle parts. A QR symbol is a square grid of black and white cells called modules. Some are fixed furniture helping a scanner find and orient the symbol. Others carry your data, error-correction codewords for repairing damage, or format and version information.
+
+The three large corner squares are finder patterns. Their distinctive rings let software locate the symbol in a photograph, estimate perspective, and determine orientation. Alignment patterns correct distortion on curved or angled surfaces. Timing patterns, the alternating row and column between the finder squares, reveal how many modules wide the symbol is. Around everything sits the quiet zone, a blank margin separating the code from artwork; invade it and even a perfect code can fail.
+
+<Callout title="Modules, not pixels" tone="blue">
+
+A dense QR code simply has many modules. Density rises with data volume and error-correction level. A short address gives a coarse, forgiving grid; a long paragraph gives a fine grid needing larger print and a better camera. Keeping the payload short is the easiest reliability win.
+
+</Callout>
+
+## Data modes: packing text efficiently
+
+The encoder first analyses your text and chooses how to represent it, mixing modes within one symbol when a stretch of characters is cheaper in another mode.
+
+| Mode | Characters allowed | Packing | Typical use |
+| --- | --- | --- | --- |
+| Numeric | Digits 0 to 9 | Three digits in 10 bits | Phone numbers, long reference numbers |
+| Alphanumeric | Digits, capital letters, space, few symbols | Two characters in 11 bits | Uppercase codes, tickets |
+| Byte | Any bytes, usually UTF-8 text | Eight bits per byte | Web addresses, Wi-Fi details, names with accents |
+
+The efficiency gap matters. A long number in numeric mode takes far less space than the same digits as bytes. A web address contains lowercase letters outside the alphanumeric set, so it normally uses byte mode. Hence a short address is valuable inside a QR code: every character removed reduces module count or leaves more room for error correction. The MeridianParagon URL Shortener exists partly for this, and pairing a shortened link with a QR code is standard on meridianparagon.com. A kanji mode also exists, but encoders usually choose modes for you.
+
+## Error correction and the four levels
+
+A QR code can be scratched, stained, or partly covered and still decode, thanks to Reed-Solomon error correction, the mathematics also used in CDs and satellite links. The encoder treats data as numbers in a polynomial and computes extra codewords stored alongside it. If modules are unreadable, the decoder solves for the missing values from the survivors, like recovering unknowns from enough equations.
+
+Four levels, L, M, Q, and H, reserve different shares for redundancy.
+
+| Level | Approximate damage it can recover | When to choose it |
+| --- | --- | --- |
+| L | About 7 percent of codewords | Clean digital display, maximum capacity |
+| M | About 15 percent | General printing, a sensible default |
+| Q | About 25 percent | Outdoor signs, packaging, rough handling |
+| H | About 30 percent | A logo in the centre, harsh environments |
+
+Higher correction is not free: for the same payload, level H needs more modules than level L, shrinking each module at a fixed print size. The trade-off is surviving damage versus being easy for a camera to resolve. A table menu needs only M; a rain-soaked delivery box earns Q or H; a code on a phone screen, facing no physical damage, is happiest at L or M.
+
+## Masking and version
+
+After data and error-correction bits are placed in a zigzag path through the grid, the encoder applies one of eight mask patterns, flipping certain modules by formula. Masking avoids large blank areas and finder-like patterns that could confuse a scanner. The encoder scores each result, picks the best, and records the choice in the format information so the decoder can undo it exactly.
+
+Version in QR terminology means symbol size, not a software release. Version 1 is 21 by 21 modules; version 40 is 177 by 177, each step adding four modules per side. Version 40 can hold several thousand characters, but at ordinary print sizes its modules become tiny. Most everyday codes use low versions because payloads are short. If the MeridianParagon QR Code Generator produces a dense symbol, your payload is long, and shortening it helps more than any print trick.
+
+<Callout title="Capacity is a budget" tone="yellow">
+
+Think of a QR symbol as a budget shared between data, error correction, and module size. Spend heavily on data and you accept a dense grid or weaker correction. Shorten the data and the same print size buys bigger modules and stronger recovery.
+
+</Callout>
+
+## Static and dynamic QR codes
+
+A static QR code contains the final payload itself, baked into the modules forever. It never expires and needs no account, but nothing can change after printing: a typo means reprinting, and scans cannot be counted.
+
+A dynamic QR code contains a short redirect address. Scanning visits the redirect, which forwards to the current destination and can record the scan. Destinations can be edited later, so a restaurant updates its menu link without reprinting. But the redirect must stay alive, and scanners cannot see the final destination from the code alone.
+
+MeridianParagon supports both, with a QR Code Generator for static codes and a Dynamic QR tool for editable ones on meridianparagon.com. Use static codes for permanent information such as Wi-Fi or contact cards, and dynamic codes for campaigns and menus. Test the printed result with a real phone before a large run.
+
+## Payload types: more than web addresses
+
+Plain text payloads simply display words, suiting labels and exhibits. A Wi-Fi payload carries network name, security type, and password in a standard format, so hotel and cafe guests join without typing a passphrase. A vCard payload carries name, phone, email address, and organisation, letting a badge save itself into an address book. Other payloads prefill an email, message, call, or calendar event, and payment systems in many countries carry account and amount details in QR payloads.
+
+Each payload is formatted text the phone recognises, so encoding hygiene matters: special characters in a Wi-Fi password must be escaped, and non-Latin names need proper UTF-8. To inspect raw payload text, MeridianParagon free online tools such as the Base64 Encoder, URL Encoder, and Binary Hex Text Converter show exactly what bytes you are sending.
+
+## Barcodes: the one-dimensional workhorses
+
+In linear barcodes, data lives in bar and space widths along one line; bar height carries no information.
+
+EAN-13 is the standard product barcode across Europe, Asia, Africa, and most of the world outside North America, encoding thirteen digits including a check digit. UPC-A is its twelve-digit North American cousin; modern tills read both. Code 128 suits shipping, warehousing, and healthcare, encoding letters and digits compactly for serial numbers EAN and UPC cannot express.
+
+The check digit is a small masterpiece. In EAN-13, alternating digits are multiplied by one and three, summed, and the check digit chosen so the total is a multiple of ten. A misread or transposed pair usually breaks the arithmetic, prompting a rescan instead of selling the wrong product. The MeridianParagon Barcode Generator on meridianparagon.com computes this for you; changing one digit makes not a different barcode, but an invalid one.
+
+<Callout title="QR or barcode?" tone="blue">
+
+Choose a barcode for identification inside a system with a database, such as retail stock, where fast laser scanning matters. Choose QR when the code itself must carry information to a phone. Many businesses use both: EAN-13 on the product, QR on the packaging.
+
+</Callout>
+
+## Scanning, decoding, and print practice
+
+Decoding reverses the journey: find the finder patterns, correct perspective, sample the grid, read format information, unmask, repair damaged codewords, and interpret the payload. Failures usually come from the photograph, not the mathematics: glare, blur, tiny print, low contrast, or an invaded quiet zone. The MeridianParagon QR Code Scanner lets you verify what a code actually contains before printing thousands of labels; many failures are correct codes pointing at the wrong address.
+
+Keep the quiet zone clear, ideally four modules wide. Print dark on light with strong contrast; pale codes commonly fail, and inverted codes are not supported by every scanner. A typical short-address code needs at least two to three centimetres for hand-held scanning, scaling roughly one unit of width per ten units of distance for posters. Avoid stretching, folds, and sharp curves. A centred logo demands level Q or H plus testing, matte finishes beat glossy in bright light, and proofs should be tested on budget phones too.
+
+## Safety: quishing and checking the destination
+
+Criminals stick malicious codes over legitimate ones on parking meters and posters, called quishing when it leads to phishing pages. After scanning, check the destination matches the organisation you expect, and distrust urgent payment or password demands. Businesses should print their domain beside the code for comparison and inspect public codes for tampering. A dynamic code asks strangers to trust a redirect, so keep its destination stable and recognisable.
+
+## Tracking scans with UTM parameters
+
+Adding UTM parameters to the destination address lets analytics report where a visit came from: a source naming the location, a medium naming the poster, a campaign naming the promotion. Each placement gets its own tagged address for comparison.
+
+UTM parameters lengthen the address, so workflow order matters. Build the tagged address with the MeridianParagon UTM Link Builder, shorten it with the URL Shortener if needed, then generate the QR code and confirm the symbol is still coarse. This is how MeridianParagon free online tools on meridianparagon.com combine. The SHA Hash Generator can fingerprint a payload to confirm it has not changed between systems.
+
+## Putting it together
+
+Decide whether the code is static or dynamic. Keep the payload short, using the UTM builder and shortener in the right order. Choose an error-correction level matching the environment. Generate with MeridianParagon, scan back to verify, print a proof at final size, and test with real phones in real light. For products, confirm the till reads the barcode and its check digit.
+
+Understand modules, modes, masking, and Reed-Solomon repair, and a QR code becomes a budget you can manage. MeridianParagon makes that power available in a browser anywhere. Start below on meridianparagon.com.
+
+## FAQ
+
+### Why is my QR code so dense compared with others?
+
+Density follows payload length and error-correction level. Shorten the address, drop unnecessary parameters, or lower the level for clean environments, and the grid becomes coarser and easier to scan.
+
+### Can I put my logo in the middle of a QR code?
+
+Yes, within limits. Use level Q or H, keep the logo modest, protect the quiet zone and finder patterns, and test on several phones before printing.
+
+### What is the difference between static and dynamic QR codes?
+
+A static code stores the final payload and never changes. A dynamic code stores a short redirect, so the destination can be edited and scans counted. MeridianParagon offers both on meridianparagon.com.
+
+### Why does my barcode need a check digit?
+
+Scanners use it to detect most misreads instead of identifying the wrong product.
+
+### Is it safe to scan QR codes in public?
+
+Usually, but check the destination first, watch for stickers over originals, and distrust urgent demands.
+
+### How large should I print a QR code?
+
+Two to three centimetres is a practical minimum for a short payload held in the hand. For posters, allow roughly one unit of width per ten units of scanning distance, and proof at final size.
+
+## Further reading
+
+- [QR Code basics from DENSO WAVE, the format's creator](https://www.qrcode.com/en/)
+- [GS1 barcodes overview](https://www.gs1.org/standards/barcodes)
+- [GS1 EAN and UPC barcodes](https://www.gs1.org/standards/barcodes/ean-upc)
+- [GS1 two-dimensional barcodes](https://www.gs1.org/standards/barcodes/2d-barcodes)
+- [MeridianParagon free online tools](https://meridianparagon.com)
+
+## Free tools to try
+
+- [QR Code Generator](https://meridianparagon.com/qr-code-generator) — Static codes for links, Wi-Fi, and contacts.
+- [QR Code Scanner](https://meridianparagon.com/qr-code-scanner) — Verify what a code contains.
+- [Dynamic QR](https://meridianparagon.com/dynamic-qr) — Editable codes, changeable after printing.
+- [Barcode Generator](https://meridianparagon.com/barcode-generator) — EAN, UPC, and Code 128 with check digits.
+- [URL Shortener](https://meridianparagon.com/url-shortener) — Shorter addresses, coarser symbols.
+- [UTM Link Builder](https://meridianparagon.com/utm-link-builder) — Track scans by placement.
+- [Base64 Encoder](https://meridianparagon.com/base64-encoder) — Inspect raw payload text.
+- [URL Encoder](https://meridianparagon.com/url-encoder) — Escape special characters correctly.
+- [Binary Hex Text Converter](https://meridianparagon.com/binary-hex-text-converter) — Debug text as binary or hex.
+- [SHA Hash Generator](https://meridianparagon.com/sha-hash-generator) — Fingerprint payloads and files.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

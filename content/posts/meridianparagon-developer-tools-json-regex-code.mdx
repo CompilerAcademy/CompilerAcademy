@@ -1,0 +1,181 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- MeridianParagon free online tools handle the small, repetitive developer jobs that interrupt real work: checking JSON, testing a pattern, formatting code, comparing versions, and decoding a token.
+- JSON has only six value types, but one missing or trailing comma can break an entire API response, so validation comes before debugging anything else.
+- Regular expressions must be tested against matches, non-matches, and edge cases; a careless pattern can match far too much or run dangerously slowly.
+- Beautifiers, diff checkers, Base64 tools, UUID generators, JWT decoders, and API testers each solve one narrow problem well.
+- Never paste production secrets, private keys, live tokens, or real customer data into any online tool casually — including MeridianParagon. Use test values whenever you can.
+
+</Callout>
+
+A backend developer in Bangalore stares at an API response that worked yesterday and fails today. A frontend engineer in Amsterdam needs order numbers extracted from a log file without writing a script. A student in Lagos cannot understand why a JSON file will not load. A support engineer in Toronto must compare two configuration files before a release, and a mobile developer in Seoul needs a fresh identifier for a test record. None of them needs a new platform or a long installation. They need a small, reliable utility, right now, in the browser.
+
+That is the idea behind MeridianParagon and the developer section of meridianparagon.com. MeridianParagon free online tools are built for exactly these moments: one focused job, done quickly, without turning a thirty-second check into a thirty-minute setup. This guide explains the most useful MeridianParagon developer tools — JSON utilities, regex tools, and code utilities — how the underlying technology works, where people commonly go wrong, and how to use these tools safely.
+
+## Why small developer tools matter
+
+Professional software work is mostly not inventing new algorithms. It is inspecting data, transforming data, comparing versions, checking formats, and verifying assumptions. Much of a developer's day goes to small questions: Is this JSON valid? Why does this pattern not match? What changed between these two files? What does this encoded string say? Is this identifier unique? What claims are inside this token? Does this endpoint respond as documented?
+
+## JSON explained: the format everything speaks
+
+JSON, short for JavaScript Object Notation, is the most common way systems exchange structured data. Web APIs return it, configuration files use it, mobile apps store it, and logs are increasingly written in it. Despite the name, JSON is language-independent: Python, Java, Go, PHP, and Rust all read and write it natively.
+
+JSON has only six kinds of value. An **object** is an unordered collection of name and value pairs. An **array** is an ordered list. A **string** is text in double quotes. A **number** is an integer or decimal. A **boolean** is true or false. And **null** means deliberately empty. Objects and arrays nest inside each other, letting JSON describe complex structures from simple parts:
+
+```json
+{
+  "orderId": "ORD-1042",
+  "customer": { "name": "Amina", "country": "KE" },
+  "items": [
+    { "sku": "book-01", "quantity": 2 },
+    { "sku": "pen-07", "quantity": 5 }
+  ],
+  "paid": true,
+  "discount": null,
+  "total": 48.5
+}
+```
+
+Notice the strictness. Keys must be double-quoted strings. Strings use double quotes, never single quotes. There are no comments and no trailing comma after the last item. Values such as undefined or NaN, which exist in JavaScript, are not legal JSON. This strictness makes JSON predictable for every parser, but a single misplaced character makes the whole document invalid.
+
+### Validating JSON instead of guessing
+
+When an application cannot parse a response, the worst response is reading the raw text and guessing. A validator parses the document properly and points at the first place the grammar breaks. The MeridianParagon JSON Validator on meridianparagon.com does exactly this, and formats valid JSON with clear indentation so nested structures become readable.
+
+Consider a typical failure:
+
+```json
+{
+  "name": "Ravi",
+  "roles": ["admin", "editor",],
+  "active": true
+}
+```
+
+The trailing comma after "editor" makes the document invalid, even though many languages allow trailing commas in their own syntax. A validator flags that spot immediately; without one, a developer might waste twenty minutes checking authentication and server logs for a punctuation problem. Validate first, then debug logic. If data is not well-formed, nothing downstream can be trusted.
+
+### Converting JSON to CSV for humans
+
+JSON suits machines; spreadsheets suit people. When an analyst or client asks for data in a table, the MeridianParagon JSON To CSV tool flattens an array of objects into rows and columns: each object becomes a row, each key a column heading.
+
+```json
+[
+  { "city": "Dhaka", "users": 1200 },
+  { "city": "Warsaw", "users": 850 },
+  { "city": "Lima", "users": 640 }
+]
+```
+
+<Callout title="Validate first, debug second" tone="green">
+A JSON document that fails to parse cannot be partially correct — parsers reject the whole thing. MeridianParagon free online tools make the well-formedness check take seconds, which is why it should be your first step, not your last resort.
+</Callout>
+
+## Regular expressions: pattern matching with precision
+
+A regular expression, or regex, describes a set of strings by shape rather than exact text: digits in an arrangement, a word boundary, a date format. The building blocks are few. A dot matches almost any character. Square brackets define a character class. A plus sign means one or more of the previous element, a star means zero or more, and a question mark means optional. Anchors mark the start and end of a line. Parentheses group and capture. Backslash sequences represent classes such as a digit or whitespace.
+
+To extract order numbers like ORD-1042 from logs, a pattern could be:
+
+```text
+ORD-[0-9]{4}
+```
+
+That says: the literal letters ORD, a hyphen, then exactly four digits. It matches ORD-1042 and ORD-9876, but not ORD-42. Testing such a pattern against realistic text — including lines that should not match — is the difference between a regex that works in your head and one that works on real data.
+
+### Testing regex before it touches production
+
+The MeridianParagon Regex Tester on meridianparagon.com lets you paste sample text, write a pattern, and see matches and captured groups highlighted immediately. This feedback loop is essential because regex behavior surprises. Greedy quantifiers are the classic example: a pattern meant to capture text between two markers may stretch from the first marker to the last on the line, because plus and star match as much as possible by default. The highlight makes that obvious in a way reading the pattern never will.
+
+### Generating regex, and a safety warning
+
+Sometimes you know what should match but not the syntax. The MeridianParagon Regex Generator produces a starting pattern you can refine in the tester. Treat generated patterns as a beginning, not an authority: read them, simplify them, and test against non-matching examples too. A pattern that matches your examples and everything else is worse than useless.
+
+| Task | Good first tool | Why |
+| --- | --- | --- |
+| API response will not parse | JSON Validator | Finds the exact syntax error |
+| Data needed in a spreadsheet | JSON To CSV | Flattens records into rows |
+| Extract codes from logs | Regex Tester | Shows matches and groups live |
+| Know examples, not syntax | Regex Generator | Produces a starting pattern |
+| Messy code from a teammate | Code Beautifier | Consistent, readable formatting |
+| Two versions, unclear change | Code Diff Checker | Line-by-line differences |
+| Encoded string to inspect | Base64 Encoder | Encode and decode safely |
+| Unique test identifier | UUID Generator | Standard unique IDs |
+| Token contents unclear | JWT Decoder | Reads header and payload |
+| Endpoint behavior unknown | API Tester | Sends a request, shows response |
+
+## Code utilities that remove daily friction
+
+### Beautifying code for reading and review
+
+Code arrives in ugly shapes: minified JavaScript, unindented HTML, JSON crushed into one line, a query pasted from a log. The MeridianParagon Code Beautifier reformats such code with consistent indentation so humans can read it. This is not vanity. Readable code is reviewable code, and bugs hide in formatting: a misplaced closing brace is invisible in a minified line and obvious in an indented block. Beautify before you read, and you will miss less.
+
+### Diffing: what actually changed
+
+When two versions disagree, memory is unreliable and eyeballing is worse. The MeridianParagon Code Diff Checker compares two texts line by line, highlighting additions, removals, and changes. It is invaluable for configuration files, where one changed line among two hundred can break a deployment. Diff before you deploy, diff before you merge, and diff any file arriving by chat claiming to be the latest version.
+
+### Base64: encoding, not encryption
+
+Base64 turns binary data into printable text using sixty-four characters, letting images travel inside JSON and attachments inside email. The MeridianParagon Base64 Encoder encodes and decodes such strings for inspecting payloads or preparing small assets. The crucial point: Base64 is an encoding, not encryption. Anyone can decode it instantly, with no key. Treating an encoded password as protected is a serious, common mistake. Secrets need real encryption and proper key management, not a change of alphabet.
+
+### UUIDs: identifiers without coordination
+
+A UUID is a 128-bit identifier, written as groups of hexadecimal digits separated by hyphens, designed so independently generated values almost never collide. Distributed systems and test fixtures rely on them because no central counter is needed. The MeridianParagon UUID Generator creates standard random version 4 UUIDs for test records and sample payloads. One caution: UUIDs are identifiers, not secrets. Do not use them as passwords or access tokens, and never reuse a production identifier in shared test data.
+
+<Callout title="Encoding is not encryption" tone="orange">
+Base64 and URL encoding only change how data looks; they do not protect it, and the same applies to the readable parts of a JWT. If you would not paste the plain value into a public document, do not paste its encoded form either. MeridianParagon free online tools are for inspection and transformation, not for hiding secrets.
+</Callout>
+
+### JWTs: reading tokens without trusting them blindly
+
+JSON Web Tokens are everywhere in modern authentication. A JWT has three dot-separated parts: a header describing the signing algorithm, a payload of claims such as subject, issuer, and expiry, and a signature. The first two parts are Base64url-encoded JSON, readable by anyone holding the token. The MeridianParagon JWT Decoder on meridianparagon.com decodes them so you can check expiry times and claims while debugging a login flow.
+
+Two rules keep you safe. First, decoding is not verifying: a decoded payload shows what the token claims, not whether the signature is valid; only server-side signature verification establishes trust. Second, a live JWT is a credential — whoever holds it can often act as its owner until it expires. Never paste a real production token into any online tool casually, commit one to a repository, or share one in a screenshot. Use a development token, or redact the signature, when you need help.
+
+### Testing APIs directly
+
+When documentation and reality disagree, send the request and look. The MeridianParagon API Tester calls an endpoint, lets you set headers, and shows the status code, response headers, and body. This separates problems cleanly: if the tester succeeds but your app fails, the bug is in your app; if both fail identically, the problem is the endpoint, credentials, or network. Status codes point to different fixes — 401 for missing authentication, 403 for insufficient permission, 429 for rate limiting. Pair the API Tester with the JSON Validator for a complete loop: call, inspect, validate, understand.
+
+## Using MeridianParagon developer tools well
+
+A few habits multiply the value of meridianparagon.com. Keep sample data ready — a small valid JSON document, a few log lines, a development token — so you can verify behavior before trusting real work to a tool. Prefer test values over production values, and scrub names and identifiers from anything you paste. When output surprises you, slow down: surprises usually reveal a wrong assumption on your side, and finding it in a browser tab is far cheaper than finding it in production.
+
+## Frequently asked questions
+
+### Is JSON the same as a JavaScript object?
+
+No. JSON is a stricter text format: keys must be double-quoted, strings use double quotes, comments and trailing commas are forbidden, and undefined does not exist. Every JSON document can be read by JavaScript, but not every JavaScript object literal is valid JSON.
+
+### Why does my regex match too much text?
+
+Usually because quantifiers are greedy, consuming as much as possible while still matching. Use lazy quantifiers, specific character classes, or clearer boundaries, and test in the MeridianParagon Regex Tester against text with repeated markers.
+
+### Can I paste a real JWT or API key into an online decoder?
+
+You should not. A live token or key is a credential, and pasting it casually risks leaking it through logs, screenshots, or shared machines. Use a development token or a redacted copy. This applies to every online tool, including MeridianParagon.
+
+
+## Further reading
+
+- MDN guide to working with JSON: https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON
+- MDN guide to regular expressions: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions
+- The official JSON format description: https://www.json.org/json-en.html
+- MDN reference for the RegExp object: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
+
+## Free tools to try
+
+- [JSON Validator](https://meridianparagon.com/json-validator) — Check JSON for syntax errors and format it readably on MeridianParagon.
+- [JSON To CSV](https://meridianparagon.com/json-to-csv) — Convert arrays of JSON objects into spreadsheet-ready CSV rows.
+- [Regex Tester](https://meridianparagon.com/regex-tester) — Test a regular expression against sample text and see matches highlighted.
+- [Regex Generator](https://meridianparagon.com/regex-generator) — Generate a starting regex pattern from the examples you need to match.
+- [Code Beautifier](https://meridianparagon.com/code-beautifier) — Reformat messy or minified code with clean, consistent indentation.
+- [Code Diff Checker](https://meridianparagon.com/code-diff-checker) — Compare two versions of code or text and see every changed line.
+- [Base64 Encoder](https://meridianparagon.com/base64-encoder) — Encode text to Base64 or decode Base64 back to plain text.
+- [UUID Generator](https://meridianparagon.com/uuid-generator) — Generate standard random UUIDs for test records and sample data.
+- [JWT Decoder](https://meridianparagon.com/jwt-decoder) — Decode a JWT header and payload to inspect claims and expiry.
+- [API Tester](https://meridianparagon.com/api-tester) — Send a request to an endpoint and inspect status, headers, and body.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

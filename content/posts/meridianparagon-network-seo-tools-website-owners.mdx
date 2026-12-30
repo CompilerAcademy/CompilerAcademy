@@ -1,0 +1,138 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Most mysterious website problems — a site that will not load, a page missing from search, a broken share preview — trace back to DNS, HTTP status codes, redirects, TLS certificates, or page metadata.
+- DNS records, caching, and time-to-live values explain why changes sometimes appear instantly and sometimes take hours.
+- Redirects and status codes instruct browsers and search engines; long chains, loops, and wrong codes waste crawl effort and visitor patience.
+- Meta tags, Open Graph tags, robots.txt, and sitemaps each address a different audience, and confusing them causes common SEO mistakes.
+- MeridianParagon free online tools on meridianparagon.com give website owners quick, focused checks for each of these systems.
+
+</Callout>
+
+A bakery owner in Melbourne updates her website, and customers elsewhere still see the old page. A school in Nairobi moves hosts, and its address stops resolving for some parents but not others. A writer in Berlin shares an article and the preview card shows the wrong image. A shop in Toronto renames a product page and its search traffic disappears. These are website-operations problems, living in layers owners rarely inspect.
+
+That is the territory of the network and SEO tools on MeridianParagon. MeridianParagon free online tools are small, single-purpose utilities, and those at meridianparagon.com for website owners each inspect one layer of how a site is found, loaded, secured, and described. This guide explains those layers so you can diagnose problems instead of guessing, and know which MeridianParagon check fits each symptom.
+
+## DNS: the internet's address book
+
+When a visitor types a domain name, the browser asks the Domain Name System, DNS, to translate that name into records. Each common record type answers a different question.
+
+| Record type | What it answers | Typical use |
+| --- | --- | --- |
+| A | Which IPv4 address serves this name? | Pointing a domain at a web server |
+| AAAA | Which IPv6 address serves this name? | The same, for IPv6 networks |
+| CNAME | This name is an alias of which other name? | Pointing www at a provider's hostname |
+| MX | Which servers accept email for this domain? | Routing mail, with priority numbers |
+| TXT | What text is published for this name? | Verification and SPF, DKIM, DMARC email policies |
+| NS | Which servers are authoritative here? | Delegating a domain to a DNS provider |
+| SOA | Who manages this zone, with what defaults? | Zone administration and caching |
+
+A DNS lookup shows what the world currently sees, which often differs from what an owner expects after an edit. The MeridianParagon DNS Lookup confirms that the records you intended to publish are the records actually being served, before you blame your host or your website software.
+
+### Propagation and time to live
+
+DNS answers are cached. Every record carries a time to live, or TTL, in seconds, telling resolvers how long they may reuse an answer. With a TTL of 3600, a resolver holding the old address may keep using it for up to an hour after your change. That is the whole mystery of propagation: there is no single moment when the internet updates. Each resolver refreshes on its own schedule, which is why a change can be visible on mobile data and invisible on office Wi-Fi, or live in one country and not another.
+
+Two lessons follow. Before a planned migration, lower the TTL a day or two ahead so caches expire quickly when you make the real change. And when testing, test from more than one network and check the record itself, not only whether the page loads.
+
+<Callout title="A page loading is not proof" tone="blue">
+Browsers, operating systems, and providers all cache. After any DNS or hosting change, verify the record and the response from a fresh network before calling the migration finished. MeridianParagon free online tools make the record check a thirty-second job.
+</Callout>
+
+## HTTP status codes and redirect chains
+
+Once DNS delivers an address, the browser sends an HTTP request and the server replies with a status code. The families are worth memorising: 2xx means success, 3xx means redirection, 4xx means the request was wrong or the resource is missing, and 5xx means the server failed. A 404 says the page was not found, a 403 says the server refuses the request, and a 500 or 503 points at the server or application rather than the visitor.
+
+Redirects accumulate silently. A site that moved to HTTPS, changed domain, then restructured its URLs can send every visitor through three or four hops before the real page. Each hop costs time, and search engines may follow long chains with less confidence. Worse are redirect loops, where rules bounce visitors back and forth until the browser gives up, and soft errors, where a missing page returns a success code with an error message in the body.
+
+The cure is measurement. A redirect header checker shows each hop, its code, and its destination, so you can collapse chains into one permanent redirect — 301, or its modern equivalent 308 — from the original address to the final one. Reserve temporary redirects, 302 or 307, for moves that really are temporary, because search engines consolidate indexing signals onto permanent destinations. The Redirect Header Checker and Website Status Checker on meridianparagon.com answer where an address actually sends people, and whether the site responds at all.
+
+Broken links are the quieter cousin: renamed pages leave links pointing at 404 responses, dead ends for visitors and wasted effort for crawlers. The MeridianParagon Broken Link Checker supports this housekeeping.
+
+## TLS certificates: identity and encryption
+
+The padlock in the address bar means the connection uses TLS, the protocol behind HTTPS. A certificate proves the server may answer for that domain name and enables encryption, so traffic cannot be read or altered in transit. Certificates are issued for specific names by authorities browsers trust, and they expire — modern ones typically after a few months — so automated renewal is essential.
+
+When TLS goes wrong, visitors see warnings and mostly leave. Common causes are an expired certificate, a certificate covering the bare domain but not the www subdomain (or the reverse), and incomplete chains missing intermediate certificates. Checking from outside, as a visitor's browser sees it, catches all three. The SSL Checker on MeridianParagon reports the names and expiry a domain presents, so you learn about problems before customers do.
+
+<Callout title="Put expiry dates on a calendar" tone="amber">
+An expired certificate takes a healthy site offline as effectively as a server crash, and it is entirely predictable. Note the date, confirm renewal is automated, and check the live certificate after every hosting or DNS change using MeridianParagon free online tools.
+</Callout>
+
+## Meta tags and Open Graph: describing the page
+
+Search engines and social platforms read signals, not pages the way people do. The title element is the strongest single clue to a page's topic and usually becomes the headline in search results; the meta description often becomes the summary beneath it. Engines may rewrite both, but a clear, honest, unique title and description for every important page remains basic craft. Duplicate titles, missing descriptions, and keyword-stuffed text are self-inflicted wounds.
+
+Open Graph tags serve the platforms where links are shared. When someone pastes your article into a messaging app or social network, that platform looks for Open Graph title, description, image, and URL properties to build the preview card. Without them it guesses, often producing a blank card or a random image. With them, you choose the headline and image deliberately. The Meta Tag Generator on meridianparagon.com helps assemble correct tags, and the Open Graph Preview shows the likely card before you share. A student society in Jakarta promoting an event, or a charity in Dublin sharing a fundraiser, gets one first impression per share — the preview card is that impression.
+
+## Robots.txt and sitemaps: instructions for crawlers
+
+Two files guide crawlers, and they are routinely confused. Robots.txt says which paths crawlers may fetch. It controls crawling, not indexing: a blocked page can still appear in results if other pages link to it, because the engine knows the URL exists. To keep a page out of results, use a noindex directive on the page itself, which requires letting the crawler fetch it and see the instruction.
+
+A sitemap does the opposite job, listing URLs you want crawlers to know about. It is a hint, not a guarantee, most useful for large or new sites. Accuracy matters: listing deleted URLs teaches crawlers your hints are unreliable. The Robots Txt Sitemap Generator on MeridianParagon produces both files in valid formats, removing syntax errors that can accidentally block an entire site from search.
+
+## Search snippets and the keyword density myth
+
+A SERP preview, a mock-up of a search results listing, helps you write titles and descriptions that fit the available space instead of being cut off mid-sentence. It cannot promise the real result, which varies by query, device, location, and the engine's own rewriting. Treat it as a drafting aid for length and clarity. The SERP Preview on meridianparagon.com serves that purpose.
+
+Keyword density — the share of a page's words made up by a target phrase — belongs to an older era of optimisation. No magic percentage ranks a page, and repeating a phrase to hit a number produces stilted text that modern systems, which understand topics, synonyms, and intent, see through. A page that genuinely answers a question in natural language outperforms one engineered around a density target. A checker is still useful as a mirror: it can reveal accidental repetition, or that the words your audience searches for never appear. The Keyword Density Checker on MeridianParagon is best used that way, as a diagnostic after writing for humans first.
+
+## Diagnosing downtime: DNS, TLS, or the server?
+
+These layers give you a decision path instead of panic. If the name does not resolve, or resolves to an unexpected address, suspect DNS or its caching. If it resolves but the connection is refused or times out, suspect the server or network. If the browser warns about the certificate, it is TLS. If the server returns 5xx codes, the application is failing. If redirects loop or land on the wrong page, it is configuration. If everything works for you but not for a visitor elsewhere, suspect caching and test from another network before changing anything. Checking from outside, with the Website Status Checker on meridianparagon.com, separates down for everyone from down for me — very different emergencies.
+
+<Callout title="Change one layer at a time" tone="green">
+When something breaks after an edit, identify the layer, make one change, verify from outside, and note what you did. Owners who keep a short change log solve the second incident in minutes, because the first is documented.
+</Callout>
+
+## A monthly checklist for website owners
+
+A short monthly routine catches most problems while they are small. Confirm domain registration and certificate expiry dates, and that renewal is automated. Check DNS records against expectations, especially after hosting changes. Follow your most important URLs — home, contact, top articles, checkout or booking pages — and confirm each returns success directly, without long redirect chains. Run a broken-link check and fix or redirect findings. Review titles and descriptions on new pages, and preview the Open Graph card before promoting anything important. Glance at robots.txt and the sitemap to be sure they still describe the site you have. Finally, check which pages search engines send visitors to, and that those pages still deliver what the snippet promises. MeridianParagon free online tools cover the mechanical checks, leaving your judgement free for the editorial ones.
+
+## Frequently asked questions
+
+### How long does DNS propagation really take?
+
+It depends on the TTL of the changed records and each resolver's cache. With a short TTL, most visitors see a change within minutes; with a TTL of a day, some may wait many hours. Lowering the TTL before a planned change makes the change itself fast.
+
+### Should every redirect be a 301?
+
+Only permanent moves should use 301 or 308. For maintenance, seasonal campaigns, or testing, a temporary 302 or 307 is the honest signal. Permanent redirects for temporary moves can make search engines drop the original URL.
+
+### Does blocking a page in robots.txt remove it from search?
+
+No. Robots.txt controls crawling, not indexing, and a blocked URL can still be listed if other pages link to it. Allow crawling and add noindex to the page itself instead.
+
+### Will a perfect meta description improve rankings directly?
+
+Descriptions mainly influence whether searchers click, and engines may replace your text anyway. A clear, accurate description is still worthwhile: more clicks from the same position means more visitors.
+
+### Is keyword density still worth checking?
+
+As a target, no; as a sanity check, occasionally. Edit unnatural repetition for readability, and notice if your audience's own words never appear.
+
+## Further reading
+
+- MDN overview of DNS: https://developer.mozilla.org/en-US/docs/Glossary/DNS
+- MDN guide to HTTP response status codes: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status
+- Google Search Central on robots.txt: https://developers.google.com/search/docs/crawling-indexing/robots/intro
+- Google Search Central on sitemaps: https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview
+- The Open Graph protocol specification: https://ogp.me/
+
+## Free tools to try
+
+- [DNS Lookup](https://meridianparagon.com/dns-lookup) — Check the DNS records a domain is serving right now on MeridianParagon.
+- [Website Status Checker](https://meridianparagon.com/website-status-checker) — See whether a site responds, and with what status, from outside your network.
+- [Broken Link Checker](https://meridianparagon.com/broken-link-checker) — Find links leading to missing pages so you can fix or redirect them.
+- [Redirect Header Checker](https://meridianparagon.com/redirect-header-checker) — Follow each redirect hop and status code to the final destination.
+- [SSL Checker](https://meridianparagon.com/ssl-checker) — Inspect the TLS certificate a domain presents, including names and expiry.
+- [Meta Tag Generator](https://meridianparagon.com/meta-tag-generator) — Assemble title, description, and other meta tags in correct format.
+- [Open Graph Preview](https://meridianparagon.com/open-graph-preview) — Preview how a shared link card will look before you publish it.
+- [Robots Txt Sitemap Generator](https://meridianparagon.com/robots-txt-sitemap-generator) — Generate valid robots.txt and sitemap files for your site.
+- [SERP Preview](https://meridianparagon.com/serp-preview) — Draft search titles and descriptions that fit the available space.
+- [Keyword Density Checker](https://meridianparagon.com/keyword-density-checker) — See how often phrases repeat in your text, as an editing diagnostic.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*
