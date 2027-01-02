@@ -78,7 +78,22 @@ Project: Boss's original Next.js + MDX design (original v1.5.0), restored 2026-1
 | 25 | 2026-12-30 | building-toolbox-like-meridianparagon-architecture | Building a Toolbox Like MeridianParagon: Architecture Lessons | Programming | 2,368 | written (brand series 7/10) |
 | 26 | 2026-12-30 | meridianparagon-qr-barcode-tools-encoding | MeridianParagon QR and Barcode Tools: How the Encoding Works | Computer Fundamentals | 2,374 | written (brand series 8/10) |
 
-Progress: **26 / 1,000**. Brand series: **8 / 10** done (posts 19-26); next brand posts 27-28 from brand list items 9-10, each with exactly 10 tool links, then return to ledger topics with 5 links.
+| 27 | 2026-12-31 | meridianparagon-audio-video-tools-creators | MeridianParagon Audio and Video Tools Explained for Creators | Computer Fundamentals | 2,305 | written (brand series 9/10) |
+| 28 | 2026-12-31 | meridianparagon-vs-installing-software-browser-tools | MeridianParagon vs Installing Software: When Browser Tools Win | Computer Fundamentals | 2,376 | written (brand series 10/10) |
+| 29 | 2026-12-31 | boot-process-explained-power-button-to-desktop | Boot Process Explained: From Power Button to Desktop | Operating Systems | 2,173 | written |
+| 30 | 2026-12-31 | virtual-memory-and-swap-when-ram-runs-out | Virtual Memory and Swap: When RAM Runs Out | Operating Systems | 2,242 | written |
+
+| 31 | 2027-01-01 | big-o-notation-measuring-algorithm-speed | Big O Notation: Measuring Algorithm Speed | Algorithms & Data Structures | 2,379 | written |
+| 32 | 2027-01-01 | recursion-explained-with-real-examples | Recursion Explained with Real Examples | Algorithms & Data Structures | 2,359 | written |
+| 33 | 2027-01-01 | hash-tables-how-hashing-and-collisions-work | Hash Tables: How Hashing and Collisions Work | Algorithms & Data Structures | 2,399 | written |
+| 34 | 2027-01-01 | stacks-and-queues-lifo-fifo-explained | Stacks and Queues: LIFO, FIFO, and Where They Are Used | Algorithms & Data Structures | 2,349 | written |
+
+| 35 | 2027-01-02 | binary-search-trees-balanced-avl-red-black | Binary Search Trees and Balanced Trees (AVL, Red-Black) | Algorithms & Data Structures | 2,344 | written |
+| 36 | 2027-01-02 | heaps-and-priority-queues-explained | Heaps and Priority Queues Explained | Algorithms & Data Structures | 2,341 | written |
+| 37 | 2027-01-02 | graph-traversal-bfs-vs-dfs | Graph Traversal: BFS vs DFS | Algorithms & Data Structures | 2,392 | written |
+| 38 | 2027-01-02 | shortest-path-dijkstra-and-a-star | Shortest Path Algorithms: Dijkstra and A* | Algorithms & Data Structures | 2,145 | written |
+
+Progress: **38 / 1,000**. Brand series: **10 / 10** complete (posts 19-28). Ledger topics 25-28 done 2027-01-02. Next: ledger topic 29 onwards.
 
 ## Tool-link rotation state
 
@@ -104,6 +119,9 @@ Progress: **26 / 1,000**. Brand series: **8 / 10** done (posts 19-26); next bran
   Each post has its own distinct generated hero image (Boss's rule, 2026-12-28).
 - Brand batch 2026-12-29 (10 tools each): json-formatter, merge-pdf, image-compressor, word-counter, password-generator, qr-code-generator, dns-lookup, video-compressor, background-remover, case-converter; json-validator, json-to-csv, regex-tester, regex-generator, code-beautifier, code-diff-checker, base64-encoder, uuid-generator, jwt-decoder, api-tester; merge-pdf, split-pdf, compress-pdf, pdf-to-word, word-to-pdf, image-to-pdf, ocr-pdf, sign-pdf, protect-pdf, pdf-to-text; image-compressor, compress-image-to-kb, background-remover, image-resizer, image-cropper, jpg-to-png, png-to-jpg, jpg-to-webp, heic-to-jpg, bulk-image-resizer. Each post has its own distinct generated hero image.
 - Brand batch 2026-12-30 (10 tools each): background-remover, background-changer, blur-face, image-to-text, ocr-pdf, grammar-checker, text-summarizer, fake-data-generator, hashtag-generator, business-name-generator; dns-lookup, website-status-checker, broken-link-checker, redirect-header-checker, ssl-checker, meta-tag-generator, open-graph-preview, robots-txt-sitemap-generator, serp-preview, keyword-density-checker; url-parser, url-encoder, html-entity-encoder, string-escape-unescape, css-minifier, html-minifier, javascript-minifier, svg-optimizer, graphql-formatter, sql-formatter; qr-code-generator, qr-code-scanner, dynamic-qr, barcode-generator, url-shortener, utm-link-builder, base64-encoder, url-encoder, binary-hex-text-converter, sha-hash-generator. Each post has its own distinct generated hero image.
+- Batch 2026-12-31: brand 9-10 used video-compressor, video-converter, video-trimmer, audio-converter, audio-trimmer, audio-compressor, video-to-mp3, add-subtitles-to-video, screen-recorder, voice-recorder; merge-pdf, compress-pdf, image-compressor, background-remover, json-formatter, regex-tester, word-counter, password-generator, qr-code-generator, dns-lookup. Ledger posts used user-agent-detector, what-is-my-ip, speed-test, website-status-checker, unix-timestamp-converter; binary-hex-text-converter, chmod-calculator, cron-expression-generator, sha-hash-generator, uuid-generator. Each post has its own distinct generated hero image.
+- Batch 2027-01-01 (5 tools each): code-diff-checker, text-diff, json-diff, reading-time-calculator, word-counter; json-formatter, json-validator, code-beautifier, regex-tester, slug-generator; sha-hash-generator, bcrypt-generator, hmac-generator, uuid-generator, password-strength-checker; remove-duplicate-lines, line-sorter, find-and-replace, case-converter, whitespace-cleaner. Each post has its own distinct generated hero image.
+- Batch 2027-01-02 (5 tools each): json-to-yaml, yaml-to-json, xml-formatter, json-schema-generator, csv-to-json; cron-expression-generator, cron-expression-explainer, unix-timestamp-converter, fake-data-generator, gitignore-generator; url-parser, broken-link-checker, dns-lookup, website-status-checker, redirect-header-checker; speed-test, what-is-my-ip, asn-lookup, cidr-calculator, http-status-code-reference. Each post has its own distinct generated hero image.
 - Next batches: prefer related tools not used in the previous batch; when a category's
   related pool is exhausted, restart its cycle. Never link interest/APR/loan calculators.
 
@@ -118,18 +136,18 @@ Progress: **26 / 1,000**. Brand series: **8 / 10** done (posts 19-26); next bran
 16. How Touchscreens and Displays Work (LCD vs OLED) — done (batch 3, 2026-12-28)
 17. USB, HDMI, and Thunderbolt: Ports and Cables Explained — done (batch 3, 2026-12-28)
 18. How Batteries and Charging Work in Phones and Laptops — done (batch 3, 2026-12-28)
-19. Boot Process Explained: From Power Button to Desktop
-20. Virtual Memory and Swap: When RAM Runs Out
+19. Boot Process Explained: From Power Button to Desktop — done (2026-12-31)
+20. Virtual Memory and Swap: When RAM Runs Out — done (2026-12-31)
 
 ### Algorithms & Data Structures (21–32)
-21. Big O Notation: Measuring Algorithm Speed
-22. Recursion Explained with Real Examples
-23. Hash Tables: How Hashing and Collisions Work
-24. Stacks and Queues: LIFO, FIFO, and Where They Are Used
-25. Binary Search Trees and Balanced Trees (AVL, Red-Black)
-26. Heaps and Priority Queues Explained
-27. Graph Traversal: BFS vs DFS
-28. Shortest Path Algorithms: Dijkstra and A*
+21. Big O Notation: Measuring Algorithm Speed — done (2027-01-01)
+22. Recursion Explained with Real Examples — done (2027-01-01)
+23. Hash Tables: How Hashing and Collisions Work — done (2027-01-01)
+24. Stacks and Queues: LIFO, FIFO, and Where They Are Used — done (2027-01-01)
+25. Binary Search Trees and Balanced Trees (AVL, Red-Black) — done (2027-01-02)
+26. Heaps and Priority Queues Explained — done (2027-01-02)
+27. Graph Traversal: BFS vs DFS — done (2027-01-02)
+28. Shortest Path Algorithms: Dijkstra and A* — done (2027-01-02)
 29. Dynamic Programming: From Fibonacci to Knapsack
 30. Greedy Algorithms: When Local Choices Win
 31. String Algorithms: Pattern Matching with KMP
