@@ -1,3 +1,15 @@
+import ShortestPathDijkstraAndAStar from './posts/shortest-path-dijkstra-and-a-star.mdx';
+import GraphTraversalBfsVsDfs from './posts/graph-traversal-bfs-vs-dfs.mdx';
+import HeapsAndPriorityQueuesExplained from './posts/heaps-and-priority-queues-explained.mdx';
+import BinarySearchTreesBalancedAvlRedBlack from './posts/binary-search-trees-balanced-avl-red-black.mdx';
+import StacksAndQueuesLifoFifoExplained from './posts/stacks-and-queues-lifo-fifo-explained.mdx';
+import HashTablesHowHashingAndCollisionsWork from './posts/hash-tables-how-hashing-and-collisions-work.mdx';
+import RecursionExplainedWithRealExamples from './posts/recursion-explained-with-real-examples.mdx';
+import BigONotationMeasuringAlgorithmSpeed from './posts/big-o-notation-measuring-algorithm-speed.mdx';
+import VirtualMemoryAndSwapWhenRamRunsOut from './posts/virtual-memory-and-swap-when-ram-runs-out.mdx';
+import BootProcessExplainedPowerButtonToDesktop from './posts/boot-process-explained-power-button-to-desktop.mdx';
+import MeridianparagonVsInstallingSoftwareBrowserTools from './posts/meridianparagon-vs-installing-software-browser-tools.mdx';
+import MeridianparagonAudioVideoToolsCreators from './posts/meridianparagon-audio-video-tools-creators.mdx';
 import MeridianparagonQrBarcodeToolsEncoding from './posts/meridianparagon-qr-barcode-tools-encoding.mdx';
 import BuildingToolboxLikeMeridianparagonArchitecture from './posts/building-toolbox-like-meridianparagon-architecture.mdx';
 import MeridianparagonNetworkSeoToolsWebsiteOwners from './posts/meridianparagon-network-seo-tools-website-owners.mdx';
@@ -47,12 +59,108 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    slug: "shortest-path-dijkstra-and-a-star",
+    tags: ["dijkstra", "a star", "shortest path", "algorithms", "graphs"],
+    title: "Shortest Path Algorithms: Dijkstra and A*",
+    description: "Dijkstra and A* explained: relaxation, priority queues, admissible heuristics, negative weights, and how maps, games and networks find fastest routes.",
+    category: "Algorithms & Data Structures", date: "2027-01-02", readTime: 11, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/shortest-path-dijkstra-and-a-star.jpg", featured: true, popular: 128, Content: ShortestPathDijkstraAndAStar,
+  },
+  {
+    slug: "graph-traversal-bfs-vs-dfs",
+    tags: ["graph traversal", "bfs", "dfs", "algorithms", "graphs"],
+    title: "Graph Traversal: BFS vs DFS",
+    description: "BFS vs DFS explained: queues vs stacks, level order vs depth, shortest unweighted paths, topological sort, cycle detection and memory trade-offs.",
+    category: "Algorithms & Data Structures", date: "2027-01-02", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/graph-traversal-bfs-vs-dfs.jpg", popular: 127, Content: GraphTraversalBfsVsDfs,
+  },
+  {
+    slug: "heaps-and-priority-queues-explained",
+    tags: ["heaps", "priority queues", "data structures", "heapsort"],
+    title: "Heaps and Priority Queues Explained",
+    description: "Heaps and priority queues explained: heap property, array index math, bubble up and down, heapify, heapsort, top-k problems and scheduling.",
+    category: "Algorithms & Data Structures", date: "2027-01-02", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/heaps-and-priority-queues-explained.jpg", popular: 126, Content: HeapsAndPriorityQueuesExplained,
+  },
+  {
+    slug: "binary-search-trees-balanced-avl-red-black",
+    tags: ["binary search trees", "avl trees", "red black trees", "data structures"],
+    title: "Binary Search Trees and Balanced Trees (AVL, Red-Black)",
+    description: "Binary search trees explained: search, insert and delete, degeneration, rotations, AVL balance factors, Red-Black rules and when to prefer a hash table.",
+    category: "Algorithms & Data Structures", date: "2027-01-02", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/binary-search-trees-balanced-avl-red-black.jpg", popular: 125, Content: BinarySearchTreesBalancedAvlRedBlack,
+  },
+  {
+    slug: "stacks-and-queues-lifo-fifo-explained",
+    tags: ["stacks", "queues", "data structures", "lifo", "fifo"],
+    title: "Stacks and Queues: LIFO, FIFO, and Where They Are Used",
+    description: "Stacks and queues explained: push, pop, enqueue and dequeue, the call stack, undo, BFS and DFS, circular buffers, deques and real systems that use them.",
+    category: "Algorithms & Data Structures", date: "2027-01-01", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/stacks-and-queues-lifo-fifo-explained.jpg", popular: 124, Content: StacksAndQueuesLifoFifoExplained,
+  },
+  {
+    slug: "hash-tables-how-hashing-and-collisions-work",
+    tags: ["hash tables", "hashing", "collisions", "data structures"],
+    title: "Hash Tables: How Hashing and Collisions Work",
+    description: "Hash tables explained: hash functions, buckets, chaining vs open addressing, load factor, resizing, worst cases and where dictionaries and caches use them.",
+    category: "Algorithms & Data Structures", date: "2027-01-01", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/hash-tables-how-hashing-and-collisions-work.jpg", popular: 123, Content: HashTablesHowHashingAndCollisionsWork,
+  },
+  {
+    slug: "recursion-explained-with-real-examples",
+    tags: ["recursion", "call stack", "algorithms", "programming"],
+    title: "Recursion Explained with Real Examples",
+    description: "Recursion explained with real examples: base cases, the call stack, factorial, memoised Fibonacci, directory traversal, binary search and stack overflow.",
+    category: "Algorithms & Data Structures", date: "2027-01-01", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/recursion-explained-with-real-examples.jpg", popular: 122, Content: RecursionExplainedWithRealExamples,
+  },
+  {
+    slug: "big-o-notation-measuring-algorithm-speed",
+    tags: ["big o notation", "algorithms", "complexity", "data structures"],
+    title: "Big O Notation: Measuring Algorithm Speed",
+    description: "Big O notation explained: growth rates from O(1) to O(2^n), best, average and worst cases, space complexity, amortised analysis and practical rules.",
+    category: "Algorithms & Data Structures", date: "2027-01-01", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/big-o-notation-measuring-algorithm-speed.jpg", popular: 121, Content: BigONotationMeasuringAlgorithmSpeed,
+  },
+  {
+    slug: "virtual-memory-and-swap-when-ram-runs-out",
+    tags: ["virtual memory", "swap", "ram", "operating systems"],
+    title: "Virtual Memory and Swap: When RAM Runs Out",
+    description: "Virtual memory explained: pages, page tables, page faults, swap and pagefiles, thrashing, memory compression, and how much swap you really need.",
+    category: "Operating Systems", date: "2026-12-31", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/virtual-memory-and-swap-when-ram-runs-out.jpg", popular: 120, Content: VirtualMemoryAndSwapWhenRamRunsOut,
+  },
+  {
+    slug: "boot-process-explained-power-button-to-desktop",
+    tags: ["boot process", "uefi", "bios", "bootloader"],
+    title: "Boot Process Explained: From Power Button to Desktop",
+    description: "The boot process step by step: firmware and UEFI, POST, Secure Boot, bootloaders, kernel start, services, login, and fixing slow boots.",
+    category: "Operating Systems", date: "2026-12-31", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/boot-process-explained-power-button-to-desktop.jpg", popular: 119, Content: BootProcessExplainedPowerButtonToDesktop,
+  },
+  {
+    slug: "meridianparagon-vs-installing-software-browser-tools",
+    tags: ["meridianparagon", "browser tools", "software", "productivity"],
+    title: "MeridianParagon vs Installing Software: When Browser Tools Win",
+    description: "MeridianParagon free online tools vs installed software: install friction, updates, privacy, cost, cross-platform use, and when desktop apps still win.",
+    category: "Computer Fundamentals", date: "2026-12-31", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/meridianparagon-vs-installing-software-browser-tools.jpg", popular: 118, Content: MeridianparagonVsInstallingSoftwareBrowserTools,
+  },
+  {
+    slug: "meridianparagon-audio-video-tools-creators",
+    tags: ["meridianparagon", "video tools", "audio tools", "creators"],
+    title: "MeridianParagon Audio and Video Tools Explained for Creators",
+    description: "MeridianParagon audio and video tools for creators: codecs and containers, compression, trimming, subtitles, screen and voice recording in the browser.",
+    category: "Computer Fundamentals", date: "2026-12-31", readTime: 12, author: 'Compiler Academy Team',
+    authorInitials: 'CA', image: "/images/meridianparagon-audio-video-tools-creators.jpg", popular: 117, Content: MeridianparagonAudioVideoToolsCreators,
+  },
+  {
     slug: "meridianparagon-qr-barcode-tools-encoding",
     tags: ["meridianparagon", "qr code", "barcode", "encoding"],
     title: "MeridianParagon QR and Barcode Tools: How the Encoding Works",
     description: "How QR codes and barcodes encode data: modules, error correction, static vs dynamic codes, check digits, scanning, and safe use with MeridianParagon tools.",
     category: "Computer Fundamentals", date: "2026-12-30", readTime: 12, author: 'Compiler Academy Team',
-    authorInitials: 'CA', image: "/images/meridianparagon-qr-barcode-tools-encoding.jpg", featured: true, popular: 116, Content: MeridianparagonQrBarcodeToolsEncoding,
+    authorInitials: 'CA', image: "/images/meridianparagon-qr-barcode-tools-encoding.jpg", popular: 116, Content: MeridianparagonQrBarcodeToolsEncoding,
   },
   {
     slug: "building-toolbox-like-meridianparagon-architecture",
