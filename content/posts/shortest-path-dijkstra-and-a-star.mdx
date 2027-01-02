@@ -1,0 +1,203 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A weighted graph attaches a cost to each edge — minutes, kilometres, or energy — and a shortest path minimises total cost, not the number of steps.
+- Dijkstra's algorithm finds shortest paths from one start node when all weights are non-negative, always expanding the cheapest unsettled node next via a priority queue.
+- A* adds a heuristic guess of the remaining distance. With an admissible heuristic that never overestimates, A* stays optimal while usually exploring far fewer nodes.
+- Negative weights break Dijkstra; Bellman–Ford is the standard safer choice there.
+- Breadth-first search is the special case where every edge costs the same.
+
+</Callout>
+
+Your phone reroutes you around traffic in Seoul, a game character runs around a castle wall instead of through it, and a warehouse robot in Rotterdam glides between shelves. Behind all three sits the same question: given places and the cost of moving between them, what is the cheapest route from here to there? Computer science answers with **shortest path algorithms**, dominated by two names: **Dijkstra's algorithm** (Edsger Dijkstra, 1959) and **A\***, pronounced "A-star" (Hart, Nilsson, and Raphael, 1968).
+
+## Weighted graphs: places, connections, and costs
+
+A **graph** is a set of nodes connected by edges. In a **weighted graph**, each edge carries a number: its weight or cost. Nodes might be cities, junctions, rooms, grid cells, or puzzle states; weights might be travel time, distance, fuel, or risk — whatever you want to minimise.
+
+Weights change everything. Unweighted, the shortest path has the fewest edges. Weighted, a route with more edges can be cheaper: three quiet streets at four minutes each beat one congested avenue taking twenty. Algorithms must compare total route costs, not count hops.
+
+Graphs may be **directed** (one-way streets) or **undirected** (travel both ways). Weights may be **non-negative**, like distance and time, or **negative**, like a rebate. That second distinction decides which algorithm is safe.
+
+## The key operation: relaxation
+
+Most shortest path algorithms share one operation: **relaxation**. Keep each node's best known distance from the start — zero for the start, infinity elsewhere. Examining edge `u → v` with weight `w`, ask whether going through `u` beats the current best for `v`. If `dist[u] + w < dist[v]`, update `dist[v]` and record `u` as `v`'s predecessor. Algorithms differ mainly in the order they relax edges and when they declare a distance final.
+
+## Dijkstra's algorithm, step by step
+
+Dijkstra keeps a **priority queue** (usually a binary heap) of candidate nodes keyed by current best distance. It repeatedly extracts the smallest-distance node, settles it, and relaxes its outgoing edges. Neighbours whose distance improves enter the queue with their new key.
+
+Consider towns linked by driving times in minutes:
+
+| From | To | Minutes |
+| --- | --- | --- |
+| A | B | 4 |
+| A | C | 2 |
+| C | B | 1 |
+| C | D | 5 |
+| B | D | 1 |
+| B | E | 7 |
+| D | E | 3 |
+
+Fastest route from A to E? Start with `dist[A] = 0`, the rest infinity. Extract A (0): B becomes 4, C becomes 2. Extract C (2): B improves to 2 + 1 = 3 via C, D becomes 7. Extract B (3): D improves to 3 + 1 = 4 via B, E becomes 10. Extract D (4): E improves to 4 + 3 = 7 via D. Extract E (7). Following predecessors back — E from D, D from B, B from C, C from A — the route is A → C → B → D → E at 7 minutes. Each town settled exactly once, in order of final distance. That settling order is the heart of the algorithm: the smallest unsettled distance can never improve later, because any alternative route would pass through a node at least as far away and then add a non-negative edge.
+
+```python
+import heapq
+
+def dijkstra(graph, start):
+    dist = {node: float("inf") for node in graph}
+    prev = {}
+    dist[start] = 0
+    pq = [(0, start)]          # (distance, node)
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue           # stale queue entry, ignore it
+        for v, w in graph[u]:
+            nd = d + w
+            if nd < dist[v]:
+                dist[v] = nd
+                prev[v] = u
+                heapq.heappush(pq, (nd, v))
+    return dist, prev
+
+graph = {
+    "A": [("B", 4), ("C", 2)],
+    "B": [("D", 1), ("E", 7)],
+    "C": [("B", 1), ("D", 5)],
+    "D": [("E", 3)],
+    "E": [],
+}
+dist, prev = dijkstra(graph, "A")
+print(dist)  # {'A': 0, 'B': 3, 'C': 2, 'D': 4, 'E': 7}
+```
+
+Python's `heapq` cannot decrease a key already in the heap, so we push a fresh entry whenever a distance improves and skip stale entries on extraction — the `if d > dist[u]` check. Storing predecessors instead of whole paths keeps memory small; one path is recovered by walking backwards from the goal.
+
+## Why negative weights break Dijkstra
+
+The settling proof assumes non-negative edges. With a negative edge it collapses: let A → B cost 2, A → C cost 3, and C → B cost −2. Dijkstra settles B first at 2, yet the true best route is A → C → B at 3 + (−2) = 1 — and B is never revisited.
+
+Negative weights appear in currency-exchange transformations, arbitrage detection, and scheduling with bonuses and penalties. The standard fix is **Bellman–Ford**, which relaxes every edge for up to `V − 1` rounds (`V` = number of nodes) and can detect **negative cycles** — loops with negative total cost, where "shortest" is meaningless because looping forever keeps getting cheaper. Bellman–Ford is slower, but correct where Dijkstra is not.
+
+<Callout title="Check your weights before you choose" tone="yellow">
+
+If any edge can be negative, Dijkstra is not approximate — it is wrong. Use Bellman–Ford, or transform the problem so weights become non-negative. If all weights are non-negative, Dijkstra is the right default.
+
+</Callout>
+
+## A*: Dijkstra with a sense of direction
+
+Dijkstra explores in all directions equally, like ripples from a stone in a pond — ideal for distances to everywhere, wasteful for one destination. A* adds a **heuristic** `h(n)`, an estimate of the remaining cost from node `n` to the goal, and orders the queue by `f(n) = g(n) + h(n)`, where `g(n)` is the exact cost paid so far. Promising nodes go first, so the search surges toward the goal instead of flooding the map.
+
+On maps the natural heuristic is straight-line distance: no road beats the crow's flight, so it never overestimates. On a four-directional grid, Manhattan distance plays that role.
+
+Two heuristic properties decide whether A* stays optimal. It is **admissible** if it never overestimates the true remaining cost — that guarantees an optimal path. It is **consistent** (monotone) if `h(u) ≤ w(u, v) + h(v)` along every edge; consistency implies admissibility and guarantees a node's `g` is final when first settled, so nothing needs re-opening. Straight-line and Manhattan distance are both consistent. An overestimating heuristic may find paths faster — games often inflate it deliberately so characters react instantly — but optimality is surrendered. Know which guarantee you are trading away.
+
+```python
+import heapq
+
+def a_star(graph, start, goal, heuristic):
+    g = {start: 0}
+    prev = {}
+    pq = [(heuristic(start), 0, start)]   # (f, g, node)
+    while pq:
+        f, gu, u = heapq.heappop(pq)
+        if gu > g.get(u, float("inf")):
+            continue
+        if u == goal:
+            break
+        for v, w in graph[u]:
+            ng = gu + w
+            if ng < g.get(v, float("inf")):
+                g[v] = ng
+                prev[v] = u
+                heapq.heappush(pq, (ng + heuristic(v), ng, v))
+    return g.get(goal), prev
+```
+
+The skeleton matches Dijkstra exactly; only the queue order changes, plus early stopping when the goal is extracted. Set the heuristic to zero everywhere and A* becomes Dijkstra — Dijkstra is the uninformed special case.
+
+## Complexity and the BFS special case
+
+With a binary heap, Dijkstra runs in `O((V + E) log V)` for `V` nodes and `E` edges — fast even on road networks with millions of junctions, since each junction has few roads. A* shares that worst case, but a good heuristic prunes exploration enormously; a perfect heuristic walks straight to the goal, a useless one degenerates to Dijkstra.
+
+If every edge has the **same** weight, the priority queue is unnecessary: nodes settle in first-in, first-out order and the algorithm collapses into **breadth-first search (BFS)**, `O(V + E)` with a plain queue. Hence BFS for unweighted shortest paths — fewest puzzle moves, degrees of separation in a social network.
+
+| Situation | Algorithm | Why |
+| --- | --- | --- |
+| All edges equal weight | Breadth-first search | FIFO order matches increasing distance |
+| Non-negative weights, all destinations | Dijkstra | Settles nodes in final-distance order |
+| Non-negative weights, one goal, good heuristic | A* | Focuses search, still optimal |
+| Negative weights, no negative cycles | Bellman–Ford | Repeated relaxation handles negative edges |
+| Negative cycle reachable | Report it | No well-defined shortest path exists |
+
+## Where shortest paths run the world
+
+**Maps and navigation.** Routing engines weight road segments by predicted travel time, updated with live traffic. Production systems add contraction hierarchies and bidirectional search, but Dijkstra and A* remain the core, with geographic distance as heuristic.
+
+**Games.** Characters pathfind across navigation meshes or grids with A*, often with slightly inflated heuristics: a 98-percent-optimal path computed instantly feels better than a perfect path computed late.
+
+**Robotics and logistics.** Warehouse robots and delivery drones plan on grids where weights encode distance, turning cost, battery, or congestion. Replanning variants such as D* Lite descend directly from A*.
+
+**Networks.** Routing protocols such as OSPF run Dijkstra inside each router over a link-state database. Similar ideas schedule flights and align DNA sequences, where the shortest path through a grid of edits is the cheapest alignment.
+
+<Callout title="The graph is a modelling choice" tone="blue">
+
+The hard part is rarely running the algorithm; it is choosing nodes, edges, and weights. Travel time instead of distance, battery instead of metres — the weight you choose is the behaviour you get.
+
+</Callout>
+
+## Practical implementation tips
+
+**Use an adjacency list** — each node's outgoing edges only. Matrices waste memory and time on sparse graphs, which most real graphs are.
+
+**Handle stale entries** by pushing improved entries and skipping outdated ones, as above; this is the standard pattern in Python, Java, and C++.
+
+**Stop early.** For one destination, Dijkstra can stop when that node is extracted; A* when the goal is. No need to settle the whole graph.
+
+**Match heuristic units to weights.** If weights are minutes but the heuristic returns kilometres, it may overestimate and silently break optimality. Convert: distance divided by maximum speed gives an optimistic time estimate.
+
+**Test adversarial cases:** a greedy first step that is wrong (our A → B), zero-weight edges, a disconnected goal, and negative weights if your data can produce them.
+
+## Frequently asked questions
+
+### Is A* always faster than Dijkstra?
+
+No. A* explores fewer nodes with an informative heuristic but pays to compute it. With a weak or costly heuristic, or when you need distances everywhere anyway, Dijkstra can win. A* shines for single-goal search with a cheap, accurate estimate.
+
+### What makes a heuristic admissible, in plain words?
+
+It never overpromises: its estimate of remaining cost is always at most the real remaining cost. That optimism is what lets A* guarantee an optimal path.
+
+### What do g, h, and f mean in A*?
+
+`g(n)` is the exact cost from start to `n` so far, `h(n)` the estimated cost from `n` to the goal, and `f(n) = g(n) + h(n)` the estimated total through `n`. A* expands the smallest `f` first.
+
+### Why not always use Bellman–Ford, since it handles more cases?
+
+Speed: `O(V × E)` against Dijkstra's `O((V + E) log V)`. On a million-junction network that is the difference between instant and unusable. Use the most specialised algorithm your weights allow.
+
+### Can Dijkstra handle zero-weight edges?
+
+Yes — zero is non-negative, so settling still holds. Several nodes may share one final distance; their order does not matter. Only negative weights break it.
+
+## Further reading
+
+- [Dijkstra's algorithm](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm) — Wikipedia's overview, including the correctness argument.
+- [A* search algorithm](https://en.wikipedia.org/wiki/A*_search_algorithm) — admissibility, consistency, and applications.
+- [Bellman–Ford algorithm](https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm) — negative weights and negative-cycle detection.
+- [heapq documentation](https://docs.python.org/3/library/heapq.html) — Python's priority queue, used in the examples above.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+- [Speed Test](https://meridianparagon.com/speed-test) — measure your connection speed before blaming the route.
+- [What Is My IP](https://meridianparagon.com/what-is-my-ip) — see the public address your traffic leaves from.
+- [ASN Lookup](https://meridianparagon.com/asn-lookup) — find which network operator owns an IP address.
+- [CIDR Calculator](https://meridianparagon.com/cidr-calculator) — work out subnet ranges and host counts quickly.
+- [HTTP Status Code Reference](https://meridianparagon.com/http-status-code-reference) — look up what each HTTP response code means.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

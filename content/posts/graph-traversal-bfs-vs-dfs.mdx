@@ -1,0 +1,254 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A graph is a set of vertices (nodes) connected by edges. Edges may be directed or undirected, and they may carry weights such as distance, cost, or time.
+- Breadth-first search (BFS) uses a queue and explores level by level, so in an unweighted graph the first time it reaches a node is along a shortest path.
+- Depth-first search (DFS) uses a stack or recursion and dives down one path before backtracking, which suits exhaustive exploration, cycle detection, and topological sorting.
+- With an adjacency list, both traversals run in O(V + E) time, where V is the number of vertices and E is the number of edges.
+- The choice is mostly about order and memory: BFS remembers a whole frontier, DFS remembers a single path. Pick the order your problem actually needs.
+
+</Callout>
+
+Imagine you land on a new website and want to find a page three clicks away, or you open a map app and ask how many stops separate two stations, or you wonder how many introductions stand between you and a stranger on a social network. All three questions are really the same question about a **graph**: given a starting point, in what order should we visit everything connected to it? Two classic answers dominate computer science. **Breadth-first search (BFS)** spreads outward evenly, like ripples from a stone dropped in a pond. **Depth-first search (DFS)** commits to one route and follows it as far as it goes, like exploring a cave system passage by passage.
+
+## Graph basics: vertices, edges, direction, and weight
+
+A graph consists of **vertices** (also called nodes) and **edges** connecting pairs of vertices. Vertices might be cities, web pages, people, computers, or states in a puzzle. Edges represent relationships: roads, hyperlinks, friendships, network cables, or legal moves.
+
+Three distinctions matter before any traversal begins.
+
+First, **directed versus undirected**. In an undirected graph, an edge between A and B can be travelled both ways, like a two-way street or a mutual friendship. In a directed graph (a digraph), each edge has an arrow: A pointing to B does not imply B points back to A. Hyperlinks, one-way streets, task dependencies, and follower relationships are directed. Traversal follows the arrows, so direction decides what is reachable at all.
+
+Second, **weighted versus unweighted**. In an unweighted graph every edge counts the same, so path length is just the number of edges. In a weighted graph each edge carries a number — kilometres, minutes, price, or bandwidth — and the "shortest" path means the smallest total weight, which may use more edges. This distinction is crucial: BFS finds shortest paths only when edges are unweighted (or all equal). Weighted shortest paths need algorithms such as Dijkstra's, which is essentially BFS with a priority queue instead of a plain queue.
+
+Third, **connectedness and cycles**. A graph may split into separate **connected components** with no edges between them, so one traversal from a single start cannot reach everything. A **cycle** is a path that returns to its starting vertex. Cycles are why traversal needs a visited set: without one, a search could loop around a ring forever.
+
+## Representing a graph: adjacency list versus adjacency matrix
+
+Before searching, you must store the graph. The two standard representations trade memory against speed of specific questions.
+
+An **adjacency list** stores, for each vertex, the list of its neighbours. In Python it is usually a dictionary of lists. It uses memory proportional to V + E, which is efficient for sparse graphs — and most real graphs, from road networks to social networks, are sparse. Iterating over a vertex's neighbours is fast because you only touch actual edges.
+
+An **adjacency matrix** stores a V-by-V grid where cell (i, j) records whether an edge runs from i to j, or its weight. It uses O(V²) memory regardless of how few edges exist, which becomes painful at a hundred thousand vertices.
+
+| Property | Adjacency list | Adjacency matrix |
+| --- | --- | --- |
+| Memory | O(V + E) | O(V²) |
+| Iterate neighbours of a vertex | O(degree) | O(V) |
+| Check if edge (u, v) exists | O(degree of u) | O(1) |
+| Best for | Sparse graphs, traversal | Dense graphs, edge queries |
+
+For BFS and DFS, the adjacency list is almost always the right default, because traversal spends its time walking neighbour lists. The examples below use one.
+
+```python
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D", "E"],
+    "C": ["A", "F"],
+    "D": ["B"],
+    "E": ["B", "F"],
+    "F": ["C", "E"],
+}
+```
+
+This is an undirected graph: whenever X lists Y, Y lists X. In a directed version you would simply omit the reverse entries.
+
+## Breadth-first search: level by level with a queue
+
+BFS explores in widening rings. It visits the start vertex, then all its neighbours (distance 1), then their neighbours (distance 2), and so on. The mechanism is a **queue** — first in, first out. Vertices are enqueued when discovered and dequeued when processed, so older discoveries are always handled before newer ones, which is exactly what produces level order.
+
+Two bookkeeping details make BFS correct. A **visited set** records every vertex already discovered, and vertices are marked visited when they are *enqueued*, not when dequeued. Marking late lets the same vertex be enqueued many times by different neighbours before it is processed, wasting time and memory.
+
+```python
+from collections import deque
+
+def bfs(graph, start):
+    visited = {start}
+    order = []
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbour in graph.get(node, []):
+            if neighbour not in visited:
+                visited.add(neighbour)      # mark on enqueue
+                queue.append(neighbour)
+    return order
+
+print(bfs(graph, "A"))  # ['A', 'B', 'C', 'D', 'E', 'F']
+```
+
+### Why BFS finds shortest unweighted paths
+
+Because BFS expands in order of increasing distance, the first time it discovers a vertex must be via a path with the fewest possible edges. Any alternative path would be discovered at the same level or later. Recording parents turns this into a path-finding tool:
+
+```python
+from collections import deque
+
+def shortest_path(graph, start, goal):
+    parent = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == goal:
+            break
+        for neighbour in graph.get(node, []):
+            if neighbour not in parent:
+                parent[neighbour] = node
+                queue.append(neighbour)
+    if goal not in parent:
+        return None  # unreachable
+    path, node = [], goal
+    while node is not None:
+        path.append(node)
+        node = parent[node]
+    return path[::-1]
+
+print(shortest_path(graph, "A", "F"))  # ['A', 'C', 'F']
+```
+
+## Depth-first search: dive first, backtrack later
+
+DFS takes the opposite approach. From the start it picks a neighbour, then a neighbour of that neighbour, and keeps going until it reaches a dead end — a vertex with no unvisited neighbours — at which point it **backtracks** to the most recent vertex that still has unexplored options. The natural container is a **stack** (last in, first out), and recursion provides one implicitly through the call stack.
+
+The recursive version is the clearest expression of the idea:
+
+```python
+def dfs_recursive(graph, node, visited=None, order=None):
+    if visited is None:
+        visited, order = set(), []
+    visited.add(node)
+    order.append(node)              # pre-order: record on arrival
+    for neighbour in graph.get(node, []):
+        if neighbour not in visited:
+            dfs_recursive(graph, neighbour, visited, order)
+    return order
+
+print(dfs_recursive(graph, "A"))  # ['A', 'B', 'D', 'E', 'F', 'C']
+```
+
+Compare this with the BFS order. DFS plunges A–B–D, backtracks, continues B–E–F, and only reaches C at the very end. The iterative version with an explicit stack avoids recursion limits on deep graphs:
+
+```python
+def dfs_iterative(graph, start):
+    visited = set()
+    order = []
+    stack = [start]
+    while stack:
+        node = stack.pop()
+        if node in visited:
+            continue
+        visited.add(node)
+        order.append(node)
+        # Push neighbours; reverse to mimic recursive order if desired
+        for neighbour in reversed(graph.get(node, [])):
+            if neighbour not in visited:
+                stack.append(neighbour)
+    return order
+```
+
+### Pre-order, post-order, and finishing times
+
+DFS offers two natural moments to record a vertex. **Pre-order** records it when first discovered, as above. **Post-order** records it after all its descendants have been explored — in recursive code, after the loop over neighbours returns. Post-order is the key to several algorithms. In a directed acyclic graph (DAG), listing vertices in reverse post-order gives a **topological sort**: an ordering where every edge points from earlier to later, exactly what build systems and course planners need so dependencies come before the things that depend on them.
+
+An edge to a vertex still on the recursion stack reveals a cycle in a directed graph, which is why cycle detection is usually a DFS job.
+
+<Callout title="Recursion depth is a real limit" tone="yellow">
+
+Recursive DFS is elegant, but a path of a million vertices means a million stack frames, and most runtimes will overflow or refuse. For deep or untrusted graphs, use the explicit-stack version, or raise the recursion limit only when you understand the memory cost.
+
+</Callout>
+
+## Complexity and memory trade-offs
+
+With an adjacency list, both BFS and DFS visit every vertex once and examine every edge once (twice in an undirected graph, once from each end), giving **O(V + E)** time. The visited set costs O(V) memory for both. The difference is the frontier.
+
+BFS holds an entire level of the graph in its queue. Neither is universally lighter: BFS memory tracks breadth, DFS memory tracks depth.
+
+| Aspect | BFS | DFS |
+| --- | --- | --- |
+| Container | Queue (FIFO) | Stack or recursion (LIFO) |
+| Order | Level by level | Deep path, then backtrack |
+| Shortest unweighted path | Yes | No |
+| Time (adjacency list) | O(V + E) | O(V + E) |
+| Extra memory | Frontier width | Path depth |
+| Natural fits | Distance, nearest, levels | Exhaustive search, ordering, cycles |
+
+## Where each traversal earns its keep
+
+**Social distance** features use BFS: the level at which a person first appears is the number of introductions separating them.
+
+**Web crawlers** typically use BFS, queuing newly found links so pages close to the seed are indexed first and no single site's deep hierarchy monopolises the crawl.
+
+**Maze and puzzle solving** often uses DFS with backtracking, because you need one complete route and the ability to retreat from dead ends. When the *shortest* route matters and moves cost equally, BFS wins instead.
+
+**Topological sorting** of build dependencies, package installs, or spreadsheet formulas is DFS post-order (or Kahn's algorithm, a BFS-flavoured alternative based on in-degrees). Cycle detection rides along: a cycle means the dependencies can never be satisfied.
+
+**Connected components** can be found with either traversal repeated from any unvisited vertex, labelling everything reached each time; flood fill in paint programs is the same idea on a grid.
+
+## Choosing between BFS and DFS
+
+Ask what property of the answer you need. If you need the *nearest* or *fewest steps*, choose BFS. If you need to *explore everything*, find *any* path, detect cycles, or produce a dependency order, choose DFS. If the target is likely close to the start, BFS finds it without wandering deep branches; if the target is likely deep, or solutions are plentiful at depth, DFS may reach one quickly while BFS is still expanding shallow levels.
+
+| Your goal | Choose | Why |
+| --- | --- | --- |
+| Shortest path, unweighted | BFS | First discovery is closest |
+| Nearest matching node | BFS | Levels expand by distance |
+| Any path / exhaustive search | DFS | Dives to a solution, backtracks |
+| Topological order | DFS | Reverse post-order |
+| Cycle detection (directed) | DFS | Stack state reveals back edges |
+| Connected components | Either | Repeat from unvisited nodes |
+| Level-order listing | BFS | Queue preserves levels |
+| Maze with backtracking | DFS | Retreat from dead ends |
+
+Keep the visited set, mark vertices at discovery, and use an adjacency list to avoid infinite loops, duplicate entries, and accidental O(V²) behaviour.
+
+## Frequently asked questions
+
+### What is the main difference between BFS and DFS?
+
+BFS explores level by level using a queue, visiting all vertices at distance one before distance two. DFS follows one path as deep as possible using a stack or recursion, backtracking only at dead ends.
+
+### Does BFS always find the shortest path?
+
+Only in unweighted graphs, or graphs where every edge has the same weight. With differing weights, use Dijkstra's algorithm for non-negative weights
+
+### Which is faster, BFS or DFS?
+
+Both run in O(V + E) time with an adjacency list, so neither is asymptotically faster.
+
+### Can DFS find shortest paths if I explore everything?
+
+Exhaustive DFS can enumerate all paths and keep the shortest, but the number of paths can grow exponentially, so it is impractical except on tiny graphs. BFS finds the shortest unweighted path in linear time.
+
+### Why do I need a visited set?
+
+Graphs contain cycles and converging paths, so the same vertex can be reached many ways. Without a visited set, traversal may loop forever or redo exponential work.
+
+### Is recursion required for DFS?
+
+No. An explicit stack does the same job iteratively and avoids recursion-depth limits. Recursion is often clearer for algorithms that need post-order processing, because the call stack remembers where to resume.
+
+### What if the graph is disconnected?
+
+A single traversal reaches only the start vertex's component. To cover everything, loop over all vertices and start a fresh BFS or DFS from any vertex not yet visited, which also enumerates the connected components.
+
+## Further reading
+
+- [Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) — Wikipedia overview of BFS, its properties, and applications.
+- [Depth-first search](https://en.wikipedia.org/wiki/Depth-first_search) — Wikipedia overview of DFS, edge classification, and ordering.
+- [Graph (abstract data type)](https://en.wikipedia.org/wiki/Graph_(abstract_data_type)) — representations, including adjacency lists and matrices.
+- [collections.deque documentation](https://docs.python.org/3/library/collections.html) — Python's deque, the right queue for BFS.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+- [URL Parser](https://meridianparagon.com/url-parser) — break any URL into its protocol, host, path, and query parts.
+- [Broken Link Checker](https://meridianparagon.com/broken-link-checker) — find dead links before your visitors do.
+- [DNS Lookup](https://meridianparagon.com/dns-lookup) — inspect DNS records for any domain.
+- [Website Status Checker](https://meridianparagon.com/website-status-checker) — check whether a site is up and responding.
+- [Redirect Header Checker](https://meridianparagon.com/redirect-header-checker) — trace redirect chains and response headers.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

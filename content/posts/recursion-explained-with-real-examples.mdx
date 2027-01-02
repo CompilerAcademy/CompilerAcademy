@@ -1,0 +1,235 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Recursion solves a problem by breaking it into a smaller version of itself, until it reaches a base case simple enough to answer directly.
+- Every recursive call waits on the call stack, so depth costs memory; too much depth causes a stack overflow.
+- Naive recursion can repeat the same work exponentially, as with Fibonacci; memoisation turns it into a fast, linear algorithm.
+- Recursion shines on naturally nested data: folders, trees, JSON, parsers, and divide-and-conquer algorithms like binary search.
+- Iteration is usually safer for simple linear loops and very deep inputs; choose based on clarity, depth, and performance.
+
+</Callout>
+
+Open a folder on your computer in Tokyo, Lagos, Berlin, or São Paulo, and inside it you may find more folders, each holding more folders still. A comment thread nests replies inside replies. A JSON response from an API contains objects inside arrays inside objects. Whenever data contains smaller copies of itself, recursion fits almost perfectly. This article explains how it works, where it is elegant, where it is dangerous, with real Python and JavaScript examples.
+
+## What recursion actually is
+
+A recursive function is a function that calls itself. That sentence alone sounds like a recipe for an infinite loop, so two ingredients make it work. First, each call must move toward a simpler input: a smaller number, a shorter list, a subfolder one level deeper. Second, there must be a **base case**, an input so simple the function answers immediately without calling itself again. Without a base case, or without progress toward it, the function calls itself forever — or until the machine runs out of stack memory.
+
+The classic first example is the factorial, written n!, which multiplies all whole numbers from 1 to n. Notice that 5! equals 5 × 4!, and 4! equals 4 × 3!. The problem contains itself. The base case is 0! or 1!, which equals 1 by definition.
+
+```python
+def factorial(n):
+    if n <= 1:          # base case
+        return 1
+    return n * factorial(n - 1)   # recursive case
+
+print(factorial(5))  # 120
+```
+
+Read it as a promise: "to compute factorial(5), I need factorial(4); to compute that, I need factorial(3)..." down to factorial(1), which returns 1 immediately. Then the answers combine on the way back up: 2 × 1 = 2, 3 × 2 = 6, 4 × 6 = 24, 5 × 24 = 120. That journey down and back up is the heart of recursion, and understanding it removes most of the mystery.
+
+## The call stack: where waiting calls live
+
+When a function calls another, the computer must remember where to return and what the local variables were. It stores that in a **stack frame** on the **call stack**, organised like a stack of plates: the most recent call sits on top, and only the top frame runs. A function calling itself simply pushes another frame.
+
+Trace factorial(4). The call factorial(4) pushes a frame and waits for factorial(3), which waits for factorial(2), which waits for factorial(1). That base case returns 1, its frame is popped, and factorial(2) resumes, computes 2, and returns. Frames pop one by one until factorial(4) returns 24. At the deepest point, four frames existed at once. This is why recursion uses memory proportional to its **depth**, the maximum number of simultaneous calls, while a simple loop uses constant extra memory.
+
+| Term | Meaning | Factorial example |
+| --- | --- | --- |
+| Base case | Input answered directly | `n <= 1` returns 1 |
+| Recursive case | Call with a smaller input | n * factorial(n - 1) |
+| Stack frame | Saved state of one waiting call | Local n and return address |
+| Depth | Most frames alive at once | 4 for factorial(4) |
+| Unwinding | Frames returning and combining | 1, 2, 6, 24 on the way up |
+
+<Callout title="Trust the recursive call" tone="blue">
+A helpful mental trick: when writing a recursive function, assume the recursive call already works correctly for the smaller input, and only check the base case and the combining step. Trying to hold every frame in your head at once is how people get confused.
+</Callout>
+
+## Fibonacci: when naive recursion explodes
+
+The Fibonacci sequence — 0, 1, 1, 2, 3, 5, 8, 13 — defines each number as the sum of the previous two. That definition translates directly into code, which is exactly the trap.
+
+```python
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(10))  # 55
+```
+
+This looks clean, but count the calls. fib(10) needs fib(9) and fib(8); fib(9) needs fib(8) and fib(7), so fib(8) is computed twice, fib(7) three times, and smaller values many more times. The total work grows exponentially, roughly doubling with each increase of n. fib(50) would take years. The problem is not recursion itself but **overlapping subproblems**: the same smaller questions are asked again and again.
+
+The fix is **memoisation**: remember each answer the first time you compute it, and reuse it afterwards.
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib_fast(n):
+    if n < 2:
+        return n
+    return fib_fast(n - 1) + fib_fast(n - 2)
+
+print(fib_fast(90))  # instant
+```
+
+Now each value from 0 to n is computed once, so the algorithm runs in linear time. This combination — recursion plus remembering subproblem answers — is the doorway to **dynamic programming**, one of the most powerful ideas in computer science. The lesson generalises: before writing recursive code, ask whether the branches overlap, and if they do, cache the results.
+
+## Real example: walking a directory tree
+
+Folders are the most everyday recursive structure. To list every file under a directory, you list its entries; files are printed, and subdirectories are handled by calling the same function again. The base case is implicit: a directory with no subdirectories simply finishes.
+
+```javascript
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
+async function listFiles(dir, depth = 0) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    console.log('  '.repeat(depth) + entry.name);
+    if (entry.isDirectory()) {
+      await listFiles(join(dir, entry.name), depth + 1);
+    }
+  }
+}
+
+await listFiles('./project');
+```
+
+Notice how the code mirrors the data. An iterative version needs an explicit stack of directories still to visit — rebuilding by hand what the call stack already gives you. The same pattern powers file search, backup software, and build systems.
+
+## Real example: recursive binary search
+
+Binary search finds a value in a sorted list by checking the middle element and discarding half the list each time. It is a divide-and-conquer algorithm, and recursion expresses it beautifully: search the left half, or search the right half, or stop.
+
+```python
+def binary_search(items, target, low=0, high=None):
+    if high is None:
+        high = len(items) - 1
+    if low > high:            # base case: range is empty
+        return -1
+    mid = (low + high) // 2
+    if items[mid] == target:
+        return mid
+    if items[mid] < target:
+        return binary_search(items, target, mid + 1, high)
+    return binary_search(items, target, low, mid - 1)
+```
+
+Each call halves the range, so a billion sorted items need only about 30 nested calls — logarithmic depth, so no stack-overflow concern. Merge sort and quicksort share this shape: split, solve each part recursively, combine.
+
+## Real example: parsing nested JSON
+
+JSON data nests arbitrarily: an object can contain arrays that contain objects. Suppose you want to find every value stored under a particular key, anywhere in a deeply nested API response. Recursion handles any depth without you knowing the structure in advance.
+
+```python
+def find_values(data, wanted_key):
+    results = []
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if key == wanted_key:
+                results.append(value)
+            results.extend(find_values(value, wanted_key))
+    elif isinstance(data, list):
+        for item in data:
+            results.extend(find_values(item, wanted_key))
+    return results
+
+payload = {"user": {"id": 7, "posts": [{"id": 101}, {"id": 102}]}}
+print(find_values(payload, "id"))  # [7, 101, 102]
+```
+
+Numbers and strings are the base cases: they contain nothing, so the function returns an empty list. Compilers and HTML parsers work this way, because grammars are recursive — an expression can contain smaller expressions.
+
+## The Tower of Hanoi, briefly
+
+The Tower of Hanoi asks you to move disks between three pegs, never placing a larger disk on a smaller one. The recursive solution is famously short: move n − 1 disks to the spare peg, move the largest disk, then move the n − 1 disks on top. The catch is 2^n − 1 moves, so 64 disks are infeasible. Elegant does not always mean practical.
+
+## Stack overflow and depth limits
+
+Every stack frame consumes memory, and the stack has a fixed size. Recurse too deeply and the program crashes with a **stack overflow** — in Python, a RecursionError; in JavaScript, a RangeError saying the maximum call stack size was exceeded. Python deliberately limits recursion depth (around 1,000 frames by default) to fail cleanly rather than crash the interpreter. Common causes are a missing base case, a base case that is never reached because the input does not shrink, and genuinely deep data, such as a linked list of 100,000 nodes processed recursively.
+
+<Callout title="Depth is the budget" tone="yellow">
+Before using recursion, estimate the maximum depth. Logarithmic depth (binary search) and tree height (balanced data) are safe. Depth equal to the input size — a long list, a deep chain of nested comments — is where stack overflows live. For those, iterate or use your own explicit stack.
+</Callout>
+
+## Tail recursion
+
+A recursive call is in **tail position** when it is the very last thing the function does, with no work left after it returns. Factorial as written above is not tail-recursive, because the multiplication happens after the call returns. Rewriting it with an accumulator makes it tail-recursive.
+
+```python
+def factorial_tail(n, acc=1):
+    if n <= 1:
+        return acc
+    return factorial_tail(n - 1, acc * n)
+```
+
+Some languages and runtimes, including Scala, Kotlin, and most functional languages, optimise tail calls by reusing the same stack frame, turning the recursion into a loop with constant memory. Python and JavaScript engines in practice do not guarantee this optimisation, so in those languages tail style improves clarity of intent but does not remove the depth limit. Know your runtime before relying on it.
+
+## Recursion versus iteration
+
+Any recursive algorithm can be rewritten with loops, sometimes by managing your own stack, and any loop can be expressed recursively. The choice is practical, not ideological.
+
+| Question | Recursion | Iteration |
+| --- | --- | --- |
+| Nested or tree-shaped data | Natural, mirrors the structure | Needs a manual stack or queue |
+| Simple linear scan | Works, but wastes stack | Clearer and constant memory |
+| Very deep input | Risks stack overflow | Safe |
+| Divide and conquer | Expresses splitting directly | Awkward to structure |
+| Debugging | Deep traces can overwhelm | Step-by-step state is visible |
+| Performance | Frame overhead per call | Usually slightly faster |
+
+If the data is recursive — trees, nested structures, grammars — or the algorithm splits into independent parts, recursion usually gives the clearest code. Walking a flat list? Write a loop. Either way, test base cases first: empty input and one element catch most bugs.
+
+## When to use it, and when to avoid it
+
+Use recursion for directory traversal, tree exploration, parsing, backtracking searches such as Sudoku solvers, and divide-and-conquer sorting. Avoid it for deep linear chains and performance-critical inner loops without tail-call optimisation. When in doubt, prototype recursively, measure, and convert only if depth or speed demands it. Understanding the call stack also explains stack traces in error messages: a printed snapshot of waiting frames.
+
+## Frequently asked questions
+
+### What is a base case, and why does it matter?
+
+It is the smallest input the function answers directly, without another recursive call. It stops the descent and starts the unwinding. Missing or unreachable base cases are the most common cause of infinite recursion and stack overflow errors.
+
+### Is recursion slower than loops?
+
+Usually slightly, because each call creates a stack frame. For tree-shaped problems the difference is negligible next to the clarity gained. The dangerous slowdown is not frame overhead but repeated work, as in naive Fibonacci, which memoisation fixes.
+
+### How deep can recursion go in Python and JavaScript?
+
+Python's default limit is about 1,000 frames and can be raised cautiously with sys.setrecursionlimit. JavaScript limits vary by engine, typically around ten thousand frames. Both exist to prevent crashes from exhausting real stack memory.
+
+### What is memoisation?
+
+Caching the result of a function call so repeat calls with the same arguments return instantly. Applied to recursive functions with overlapping subproblems, it converts exponential algorithms into polynomial or linear ones, forming the basis of dynamic programming.
+
+### Can every recursive function be written as a loop?
+
+Yes. You can simulate the call stack yourself with an explicit stack data structure. The question is whether the result is clearer. For nested data, manual stacks usually obscure the logic that recursion expresses directly.
+
+### What is tail recursion?
+
+A recursive call that is the function's final action, leaving nothing to do afterwards. Runtimes with tail-call optimisation reuse the frame, so depth costs no extra memory. Python does not perform this optimisation.
+
+## Further reading
+
+- [Python tutorial: defining functions](https://docs.python.org/3/tutorial/controlflow.html) — official documentation covering function definitions and calls.
+- [MDN: recursion](https://developer.mozilla.org/en-US/docs/Glossary/Recursion) — a concise definition with JavaScript context.
+- [Python functools.lru_cache](https://docs.python.org/3/library/functools.html) — the memoisation decorator used in this article.
+- [Introduction to Algorithms (MIT Press)](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/) — the standard textbook treatment of divide and conquer and dynamic programming.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+
+- [JSON Formatter](https://meridianparagon.com/json-formatter) — pretty-print nested JSON so its structure is easy to read.
+- [JSON Validator](https://meridianparagon.com/json-validator) — check that your JSON is valid before parsing it in code.
+- [Code Beautifier](https://meridianparagon.com/code-beautifier) — tidy indentation so recursive logic is easier to follow.
+- [Regex Tester](https://meridianparagon.com/regex-tester) — experiment with patterns for matching text in nested data.
+- [Slug Generator](https://meridianparagon.com/slug-generator) — turn article titles into clean, URL-friendly slugs.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

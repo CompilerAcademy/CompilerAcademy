@@ -1,0 +1,150 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Big O notation describes how an algorithm's work grows as its input grows, not how many seconds it takes on one particular machine.
+- Common growth rates, from best to worst, are O(1), O(log n), O(n), O(n log n), O(n^2), and O(2^n); the gaps between them become enormous at large input sizes.
+- Best, average, and worst case can differ for the same algorithm, so a single Big O label is incomplete without saying which case it describes.
+- Space complexity matters too: an algorithm that is fast but uses memory proportional to the input may fail where a slower, leaner one succeeds.
+- In practice, constants, cache behaviour, and real input sizes matter alongside Big O — use it to rule out bad scaling, then measure.
+
+</Callout>
+
+Two programs solve the same problem. On a small test file both finish instantly. On a file a thousand times larger, one still finishes in a blink while the other runs for hours. The difference is rarely the computer, the programming language, or clever micro-optimisations. It is the algorithm — the shape of how its work grows as the input grows. Big O notation is the shared language programmers use to describe that shape. This article explains what Big O really means, the growth rates you will meet most often, how to analyse your own code, and where the notation can mislead you if you treat it as the whole story.
+
+## Why a stopwatch is not enough
+
+The most natural way to compare algorithms is to time them. Timing is useful, and later in this article we will insist on measuring real programs. But timing alone cannot tell you how an algorithm will behave tomorrow, on bigger data, or on different hardware.
+
+Big O solves this by asking a different question: as the input size, written *n*, grows without bound, how does the number of basic operations grow? It deliberately ignores constant factors and small details, because those are exactly the parts that depend on the machine, while the growth shape is a property of the algorithm itself. A growth shape that is quadratic will eventually lose to a linear one on any hardware ever built, given large enough input. That is a powerful, portable kind of knowledge.
+
+## What Big O actually says
+
+Formally, a function *f(n)* is O(*g(n)*) if there exist positive constants *c* and *n0* such that *f(n)* is at most *c* times *g(n)* for all *n* at or beyond *n0*. In plain words: beyond some point, *f* never grows faster than a fixed multiple of *g*. Big O is therefore an upper bound on growth, not an exact count and not a prediction of seconds.
+
+Constants and lower-order terms therefore disappear: 3*n* + 50 and 1,000*n* are both O(n), and *n^2* + 100*n* + 5,000 is O(n^2). That simplification reveals the dominant growth, though it can hide differences that matter at real input sizes. Big Omega (Ω) is a lower bound and Big Theta (Θ) a tight bound; everyday speech usually says "Big O" for a tight typical bound.
+
+## The growth rates you will actually meet
+
+### O(1) and O(log n): constant and logarithmic
+
+Constant-time work does not depend on input size: hash-table lookup by key, array access by index, and set membership are typically O(1). Constant does not mean instant — one operation could involve a network round trip — only that the cost stays the same whether *n* is ten or ten million.
+
+Logarithmic work cuts the remaining problem by a constant fraction each step, usually half. Binary search is the classic example: compare with the middle element, discard half, repeat. Balanced search trees and binary heaps behave similarly. Doubling the input adds only one step, so binary search over a billion sorted items needs only about thirty comparisons.
+
+### O(n) and O(n log n): linear and linearithmic
+
+Linear work grows in direct proportion to the input: scanning a list for its maximum, counting word frequencies, summing an array. Double the input and the work roughly doubles. For many problems linear is optimal, because every element must be examined at least once.
+
+Linearithmic time, O(n log n), is the cost of efficient comparison sorting — merge sort, quicksort on average, heapsort — and many divide-and-conquer algorithms: a linear amount of work at each of log n levels of splitting. Sorting a million items is routine, and no comparison-based sort can beat Ω(n log n) in the worst case, so this rate is optimal for that model.
+
+### O(n^2): quadratic time
+
+Every element is compared or combined with every other element. Naive nested loops, bubble sort, insertion sort on reversed data, and checking all pairs in a list are quadratic. Quadratic algorithms feel fine on small inputs and then collapse: doubling *n* quadruples the work. They are acceptable for small, bounded inputs — sorting fifty items, say — and dangerous for unbounded ones, such as user-supplied lists.
+
+### O(2^n): exponential time
+
+Each additional input element doubles the work. Naive recursive Fibonacci, generating all subsets of a set, and brute-force search over all possibilities typically live here. Exponential algorithms are only usable for tiny inputs, roughly *n* below 30 to 40 depending on the constant. When a problem seems to demand exponential time, the usual responses are to find structure that allows dynamic programming, use approximation, or accept a heuristic that is good enough rather than provably optimal.
+
+## Seeing the gaps: operations at different sizes
+
+Approximate operation counts, ignoring constants:
+
+| Growth | n = 10 | n = 100 | n = 1,000 | n = 1,000,000 |
+| --- | --- | --- | --- | --- |
+| O(1) | 1 | 1 | 1 | 1 |
+| O(log n) | about 3 | about 7 | about 10 | about 20 |
+| O(n) | 10 | 100 | 1,000 | 1,000,000 |
+| O(n log n) | about 33 | about 664 | about 9,966 | about 20,000,000 |
+| O(n^2) | 100 | 10,000 | 1,000,000 | 1,000,000,000,000 |
+| O(2^n) | 1,024 | about 1.27 × 10^30 | astronomically huge | meaningless |
+
+At *n* = 10, everything looks fine, which is exactly why small tests deceive. At *n* = 1,000,000, a linear algorithm does a million operations — a fraction of a second — while a quadratic one does a trillion, which at a billion operations per second would take over fifteen minutes, and an exponential one would not finish in the lifetime of the universe. The algorithm choice, not the hardware, decides which world you live in.
+
+<Callout title="The doubling test" tone="blue">
+A quick way to feel an algorithm's growth: double the input and watch the running time. Roughly unchanged suggests O(1) or O(log n); roughly double suggests O(n) or O(n log n); roughly quadruple suggests O(n^2). It is not a proof, but it is an excellent sanity check on real code.
+</Callout>
+
+## Analysing your own code
+
+Most analysis is pattern recognition. A single loop over *n* items is O(n). Two nested loops over the same data are O(n^2), unless the inner loop shrinks in a way that changes the total — a triangular loop that runs 1 + 2 + ... + *n* times is still O(n^2), because that sum is *n(n+1)/2*. Sequential blocks add: O(n) followed by O(n log n) is O(n log n), because the larger term dominates. A loop that halves its range each iteration is O(log n). Recursion needs more care: a function that calls itself twice on halves of the input, like merge sort, leads to O(n log n); one that calls itself twice on input smaller by one, like naive Fibonacci, leads to O(2^n).
+
+```python
+def has_duplicate(values):
+    seen = set()
+    for value in values:          # runs n times
+        if value in seen:         # O(1) average hash lookup
+            return True
+        seen.add(value)           # O(1) average
+    return False                  # overall O(n) time, O(n) space
+```
+
+## Best, average, and worst case
+
+The same algorithm can behave very differently depending on the input, so a responsible complexity claim names its case. **Worst case** is the maximum work over all inputs of size *n*; it is a guarantee. **Best case** is the minimum, often when the data is already in a favourable state, and is rarely the interesting number. **Average case** is the expected work over a stated distribution of inputs; it is only meaningful if you say what distribution you assume.
+
+Quicksort illustrates this: O(n log n) on average with good pivots, O(n^2) in the worst case, which is why production sorts use randomised pivots or fallbacks. Linear search is O(1) best case and O(n) worst case. Always ask which case a claim describes.
+
+## Space complexity
+
+Time is only half the resource story. **Space complexity** describes how extra memory grows with input size, usually excluding the input itself. An in-place sort like heapsort uses O(1) extra space; merge sort needs O(n) auxiliary space for merging; a recursive algorithm uses stack space proportional to its recursion depth, which is O(log n) for balanced divide and conquer but O(n) for a degenerate recursion that could overflow the stack.
+
+Space failures are abrupt — a slow program finishes, an out-of-memory program crashes — so streaming algorithms with O(1) or O(log n) space are prized for logs and large files.
+
+## Amortised analysis: occasionally expensive, usually cheap
+
+Some operations are usually cheap but occasionally costly, and charging the worst cost to every operation would be pessimistic. **Amortised analysis** spreads the occasional cost across the many cheap operations that caused it. The classic example is appending to a dynamic array, such as a Python list or a Java ArrayList. Most appends write into already-allocated capacity in O(1). When capacity runs out, the array allocates a larger block — typically double — and copies everything, an O(n) operation. Because doubling means copies become rarer as the array grows, the total copying across *n* appends is O(n), so each append costs O(1) amortised. The same idea explains hash table resizing and the performance of union-find with path compression, whose amortised cost per operation is nearly constant.
+
+<Callout title="Amortised is not average" tone="yellow">
+Average-case analysis assumes a probability distribution over inputs. Amortised analysis makes no such assumption: it bounds the total cost of any sequence of operations, even an adversarial one. An amortised O(1) append is a guarantee about sequences, not a hope about luck.
+</Callout>
+
+## Practical rules for using Big O well
+
+First, **know your n**. Complexity only bites relative to realistic input sizes. An O(n^2) algorithm on at most 200 items is 40,000 operations and utterly fine; an O(n log n) algorithm with a huge constant on 50 items may be slower than a simple quadratic one. Many production systems deliberately use insertion sort for tiny arrays inside hybrid sorts for exactly this reason.
+
+Second, **watch for hidden costs inside innocent-looking lines**. A string concatenation inside a loop, a `contains` check on a list inside another loop, or a database query issued once per row can quietly turn an O(n) design into O(n^2) work or *n* network round trips. The most expensive Big O bugs in real systems are usually of this accidental kind, not exotic algorithmic mistakes.
+
+Third, **measure after you reason**: benchmark at doubling input sizes on production-like data and check that observed growth matches your prediction; constants and cache behaviour explain gaps within the same class. Finally, state your assumptions — sorted input, distinct keys, amortised rather than worst case — next to every claim.
+
+## Common mistakes
+
+Common errors include treating Big O as a speed rating without knowing *n*, ignoring the cost of library calls inside loops, assuming hash tables are always O(1), forgetting space, and shaving constants off a quadratic algorithm that will face a million rows when the real fix is a better data structure. Also watch for two-parameter problems, such as vertices and edges in a graph, where collapsing everything into one *n* hides the hard regime.
+
+## FAQ
+
+### Is O(n log n) always better than O(n^2)?
+
+For sufficiently large *n*, yes, by definition of growth rates. For the small *n* you may actually have, not necessarily: the quadratic algorithm might have tiny constants and better cache behaviour. Know your input size, then decide.
+
+### Why do we drop constants and lower-order terms?
+
+Because Big O describes growth as *n* increases without bound, where the dominant term overwhelms the rest. Dropping constants makes the classification independent of hardware and implementation detail. The cost is that Big O alone cannot rank two algorithms of the same class.
+
+### Can an algorithm be faster than O(n) if it must read all input?
+
+No. If every input element can affect the answer, any correct algorithm must examine each element at least once, giving an Ω(n) lower bound. Sublinear algorithms exist only when they can skip most of the input, as in binary search, or settle for approximate answers, as in sampling.
+
+### What is the difference between Big O and Big Theta?
+
+Big O is an upper bound on growth; Big Theta is a tight bound, both upper and lower. Saying merge sort is O(n^2) is technically true but useless; saying it is Θ(n log n) is informative. Everyday speech blurs this, formal writing should not.
+
+## Further reading
+
+- [Asymptotic notation](https://www.khanacademy.org/computing/computer-science/algorithms/asymptotic-notation/a/asymptotic-notation) — Khan Academy's gentle introduction to Big O, Big Omega, and Big Theta.
+- [Introduction to Algorithms (MIT OCW)](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) — MIT OpenCourseWare lectures and notes covering growth rates, sorting, and data structures.
+- [cp-algorithms](https://cp-algorithms.com/) — a reference of algorithms and data structures with complexity discussions, popular with competitive programmers.
+- [Big O notation](https://en.wikipedia.org/wiki/Big_O_notation) — the formal definition, history, and related notations.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+
+- [Code Diff Checker](https://meridianparagon.com/code-diff-checker) — compare two versions of code side by side when you rewrite an algorithm.
+- [Text Diff](https://meridianparagon.com/text-diff) — spot exactly what changed between two blocks of text or output.
+- [JSON Diff](https://meridianparagon.com/json-diff) — compare JSON structures while checking test data or results.
+- [Reading Time Calculator](https://meridianparagon.com/reading-time-calculator) — estimate how long an article or document takes to read.
+- [Word Counter](https://meridianparagon.com/word-counter) — count words and characters in drafts, notes, and documentation.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

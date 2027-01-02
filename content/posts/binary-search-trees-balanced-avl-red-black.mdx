@@ -1,0 +1,252 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A binary search tree (BST) keeps every key in the left subtree smaller than the node and every key in the right subtree larger, so search can discard half the remaining tree at each step — when the tree stays balanced.
+- Search, insert, and delete all follow one path from the root, costing O(h) where h is the height. A balanced tree has height O(log n); a degenerate tree collapses into a linked list with height O(n).
+- AVL trees rebalance with rotations whenever a node's balance factor leaves the range -1 to 1, giving the strictest height guarantee and very fast lookups.
+- Red-Black trees use colour rules instead, allowing slightly taller trees but cheaper insertions and deletions, which is why most standard-library ordered maps use them.
+- Choose a balanced tree when you need ordered data — sorted iteration, range queries, predecessor and successor. Choose a hash table when you only need exact-key lookup.
+
+</Callout>
+
+Open a phone book in the middle, decide whether the name you want comes before or after that page, and repeat with the surviving half. That simple habit is binary search, and it is one of the most powerful ideas in computing. A **binary search tree** turns that habit into a living data structure: keys are stored in nodes arranged so that every comparison tells you which half to explore next, even as keys are inserted and removed over time. The catch is that the tree's shape depends on the order keys arrive, and a bad shape quietly destroys the speed you wanted. **Balanced trees** — most famously AVL trees and Red-Black trees — fix that by repairing their own shape after every update. They sit underneath databases, filesystems, language libraries, and operating systems on every continent, so understanding them pays off far beyond an algorithms exam.
+
+## The BST property
+
+A binary tree is a structure where each node has at most two children, conventionally called left and right. A binary search tree adds one ordering rule, the **BST property**:
+
+- Every key in a node's **left subtree** is smaller than the node's key.
+- Every key in a node's **right subtree** is larger than the node's key.
+- Both subtrees are themselves binary search trees.
+
+Notice the rule is about whole subtrees, not just immediate children. If the root holds 50, then everything reachable through its left child — children, grandchildren, and beyond — must be below 50, and everything on the right must be above 50. That global guarantee is what makes search work: comparing your target with a node eliminates an entire subtree, not just one element.
+
+Here is a small BST containing the keys 8, 3, 10, 1, 6, 14, 4, 7, and 13:
+
+```text
+        8
+       / \
+      3   10
+     / \    \
+    1   6    14
+       / \   /
+      4   7 13
+```
+
+Duplicate keys need a consistent policy: reject them, store a count, or — as ordered maps do — overwrite the attached value.
+
+## Search, insert, and delete
+
+All three core operations walk a single path from the root, comparing at each node and turning left or right. That is why their cost is O(h), proportional to the height h, rather than to the total number of keys n.
+
+**Search** starts at the root. If the target equals the node, you are done. If it is smaller, go left; if larger, go right. Falling off the tree — reaching a missing child — proves the key is absent.
+
+**Insert** performs a search for the new key and attaches it as a leaf where the search fell off. No existing node moves, so insertion is simple, but the shape you get depends entirely on arrival order.
+
+**Delete** has three cases: remove a leaf; replace a one-child node by its child; and for two children, copy in the **in-order successor** (smallest key in the right subtree), then delete that successor, which has at most one child.
+
+```python
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def search(node, target):
+    while node is not None:
+        if target == node.key:
+            return node
+        node = node.left if target < node.key else node.right
+    return None
+
+def insert(node, key):
+    if node is None:
+        return Node(key)
+    if key < node.key:
+        node.left = insert(node.left, key)
+    elif key > node.key:
+        node.right = insert(node.right, key)
+    return node  # duplicate keys are ignored here
+
+def minimum(node):
+    while node.left is not None:
+        node = node.left
+    return node
+
+def delete(node, key):
+    if node is None:
+        return None
+    if key < node.key:
+        node.left = delete(node.left, key)
+    elif key > node.key:
+        node.right = delete(node.right, key)
+    else:
+        if node.left is None:
+            return node.right          # zero or one child
+        if node.right is None:
+            return node.left
+        successor = minimum(node.right)  # two children
+        node.key = successor.key
+        node.right = delete(node.right, successor.key)
+    return node
+```
+
+## In-order traversal gives sorted order
+
+Visit left subtree, node, then right subtree recursively. This **in-order traversal** emits keys in ascending order — 1, 3, 4, 6, 7, 8, 10, 13, 14 above — a feature hash tables cannot offer. It also powers range queries, predecessor/successor lookups, and floor/ceiling operations in O(log n) on a balanced tree.
+
+```python
+def inorder(node, out):
+    if node is None:
+        return
+    inorder(node.left, out)
+    out.append(node.key)
+    inorder(node.right, out)
+```
+
+## The degeneration problem
+
+Insert keys in sorted order — 1, 2, 3, 4, 5 — and every new key becomes the right child of the previous one: a straight chain, indistinguishable from a linked list. Search degrades to O(n) and recursion can overflow the stack. Sorted input is not exotic — timestamps, auto-incrementing IDs, and log records all arrive increasing — so the tree must rebalance itself after each update to keep height logarithmic.
+
+<Callout title="Height is everything" tone="blue">
+
+For any BST, operation cost is O(h). A balanced tree with a million keys has height around 20, so each operation touches roughly 20 nodes. A degenerate tree with a million keys has height a million. Same keys, same code — the shape alone decides whether your program feels instant or broken.
+
+</Callout>
+
+## Rotations: the balancing tool
+
+Both AVL and Red-Black trees rebalance with **rotations**: local restructurings that change shape without breaking the BST property. In a right rotation, the left child is promoted, the node becomes its right child, and the child's old right subtree becomes the node's new left subtree. In-order sequence is unchanged; only height shrinks on the heavy side. Left rotation mirrors this, and double rotations fix zigzag shapes. Each rotation is O(1) — a few pointer changes.
+
+```python
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y       # y drops down to the right
+    y.left = middle   # middle subtree changes parent
+    return x          # x is the new subtree root
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    return y
+```
+
+## AVL trees: strict balance
+
+The AVL tree (Adelson-Velsky and Landis, 1962) was the first self-balancing BST. Each node's **balance factor** — left subtree height minus right subtree height — must stay in {-1, 0, 1}. After an update, heights are refreshed walking back to the root, and any node hitting -2 or 2 is repaired with a single or double rotation.
+
+That strict invariant caps height at about 1.44 × log2(n), making lookups as fast as a BST allows. The price is update cost: deletions can cascade rotations to the root, and each node stores a height. AVL suits read-heavy workloads such as dictionaries and lookup tables.
+
+## Red-Black trees: relaxed balance, cheap updates
+
+A Red-Black tree takes a looser approach. Each node is coloured red or black, and five rules hold at all times:
+
+1. Every node is red or black.
+2. The root is black.
+3. Every leaf (the null sentinel) is black.
+4. A red node's children are both black — no two reds in a row.
+5. Every path from a node down to a leaf contains the same number of black nodes (the black-height).
+
+Rules 4 and 5 bound the height: the longest root-to-leaf path is at most twice the shortest, so height is at most about 2 × log2(n + 1). Insertions start red and are fixed by recolouring plus at most two rotations; deletion likewise needs only a bounded number. The tree is slightly taller than an AVL tree but cheaper under frequent updates, with one colour bit per node.
+
+Hence their dominance in libraries: C++ `std::map`/`std::set`, Java's `TreeMap`/`TreeSet`, and Linux kernel structures all use Red-Black trees.
+
+## AVL versus Red-Black
+
+| Aspect | AVL tree | Red-Black tree |
+| --- | --- | --- |
+| Balance rule | Balance factor in {-1, 0, 1} | Colour rules, black-height equal |
+| Maximum height | ~1.44 × log2(n) | ~2 × log2(n + 1) |
+| Search speed | Faster (shorter tree) | Slightly slower |
+| Insert / delete cost | More rotations, especially on delete | Fewer rotations, recolouring first |
+| Extra storage per node | Height (or balance factor) | One colour bit |
+| Best for | Read-heavy workloads | Update-heavy, general-purpose maps |
+
+Neither wins in the abstract: lookups favour AVL, churn favours Red-Black. In practice your language's built-in ordered map — almost always Red-Black — is the right default.
+
+## Complexity summary
+
+| Operation | Balanced BST (AVL / Red-Black) | Degenerate BST (worst case) |
+| --- | --- | --- |
+| Search | O(log n) | O(n) |
+| Insert | O(log n) | O(n) |
+| Delete | O(log n) | O(n) |
+| Minimum / maximum | O(log n) | O(n) |
+| In-order traversal | O(n) | O(n) |
+| Predecessor / successor | O(log n) | O(n) |
+| Space | O(n) | O(n) |
+
+## Beyond binary: B-trees
+
+On disk, each node visit may cost a read, so **B-trees** give each node many keys and children — often hundreds — making the tree short and wide, matched to storage block size. PostgreSQL, MySQL, NTFS, ext4, and APFS index with B-trees or B+ trees (records in leaves, linked for range scans). Same ordering principle; only the fan-out changes.
+
+## Where balanced trees earn their keep
+
+- **Ordered maps and sets:** leaderboards, calendars, interval scheduling, and autocomplete need sorted keys that keep changing.
+- **Databases and filesystems:** B-tree indexes answer equality and range queries over billions of rows with a few page reads.
+- **Operating systems:** schedulers and memory managers need ordered operations with worst-case guarantees.
+- **Runtimes and compilers:** symbol tables and registries use tree maps for deterministic iteration order across machines, from Berlin to Bangalore to Buenos Aires.
+
+## When a hash table is better
+
+A hash table gives average O(1) exact-key operations — faster for pure point queries — but no order: no sorted iteration, range query, next key, or minimum without scanning everything. It can also degrade under a poor or attacked hash function, while balanced trees guarantee O(log n). "Find this exact ID" suits hashing; "find last week's signups, in order" demands a tree. Many systems use both.
+
+<Callout title="A practical rule of thumb" tone="yellow">
+
+Need only exact matches? Use a hash table. Need order, ranges, neighbours, or worst-case guarantees? Use a balanced tree — usually your standard library's ordered map. Reaching for a plain, unbalanced BST in production is asking sorted input to take your service down.
+
+</Callout>
+
+## Frequently asked questions
+
+### What is the difference between a binary tree and a binary search tree?
+
+A binary tree only limits each node to two children. A binary search tree adds the ordering property — left subtree smaller, right subtree larger — which is what makes fast search, insertion, and sorted traversal possible.
+
+### Why does inserting sorted data break a plain BST?
+
+Each new key is larger than all existing keys, so it always turns right and extends a single chain. Height becomes n instead of log n, and every operation slows to O(n), like scanning a linked list.
+
+### Which is faster, an AVL tree or a Red-Black tree?
+
+AVL trees are shorter, so searches touch fewer nodes. Red-Black trees rebalance with fewer rotations, so insertions and deletions are usually cheaper. Read-heavy work favours AVL; update-heavy work favours Red-Black.
+
+### What does a rotation actually preserve?
+
+A rotation changes the tree's shape but not its in-order sequence, so the BST property still holds everywhere. It only moves height from the heavy side to the light side, using a constant number of pointer changes.
+
+### Are B-trees the same as binary trees?
+
+No. A B-tree node holds many keys and many children, making the tree short and wide. That shape suits disk storage, where each node visit can cost a page read, so databases and filesystems prefer B-trees over binary trees.
+
+### When should I use a hash table instead of a balanced tree?
+
+Use a hash table when you only need exact-key lookup, insertion, and deletion, and order does not matter. Use a balanced tree when you need sorted iteration, range queries, predecessor or successor, or guaranteed logarithmic worst-case performance.
+
+### Do I need to implement these trees myself?
+
+Rarely in production — standard libraries already provide battle-tested ordered maps. Implementing AVL or Red-Black insertion once, however, is one of the best ways to build intuition for invariants, rotations, and amortised reasoning.
+
+## Further reading
+
+- [Binary search tree](https://en.wikipedia.org/wiki/Binary_search_tree) — Wikipedia overview of the BST property and operations.
+- [AVL tree](https://en.wikipedia.org/wiki/AVL_tree) — balance factors, rotations, and height bounds.
+- [Red–black tree](https://en.wikipedia.org/wiki/Red%E2%80%93black_tree) — the colour rules and fix-up cases in detail.
+- [B-tree](https://en.wikipedia.org/wiki/B-tree) — how the idea scales to disk-based indexes.
+- [TreeMap documentation](https://docs.oracle.com/javase/8/docs/api/java/util/TreeMap.html) — Java's Red-Black-backed ordered map.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+- [JSON to YAML](https://meridianparagon.com/json-to-yaml) — convert structured data between JSON and YAML in one paste.
+- [YAML to JSON](https://meridianparagon.com/yaml-to-json) — turn YAML configuration back into clean JSON.
+- [XML Formatter](https://meridianparagon.com/xml-formatter) — pretty-print and tidy messy XML documents.
+- [JSON Schema Generator](https://meridianparagon.com/json-schema-generator) — draft a JSON Schema from a sample payload.
+- [CSV to JSON](https://meridianparagon.com/csv-to-json) — convert spreadsheet-style rows into JSON objects.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

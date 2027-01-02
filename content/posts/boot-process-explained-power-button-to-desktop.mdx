@@ -1,0 +1,169 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Booting is a relay: power, firmware, bootloader, kernel, drivers, services, then the login screen.
+- Modern PCs use UEFI rather than legacy BIOS, enabling Secure Boot and large boot drives.
+- The bootloader loads the kernel; the kernel initialises hardware and starts user space.
+- Slow boots usually come from storage, startup programs, updates, or failing hardware.
+- Fast Startup, sleep, hibernate, and shutdown are different power states.
+
+</Callout>
+
+Press the power button on a laptop in Toronto, a school desktop in Jakarta, or a workstation in Berlin, and within seconds a login screen appears. That wait hides a choreographed sequence: components must wake in the right order, prove they work, and hand control to the next stage, without knowing which operating system you will run.
+
+Understanding the sequence explains why a machine can show a logo but never reach Windows, why Linux offers a menu first, why a USB stick sometimes will not boot, and why restarting differs from shutting down.
+
+## The boot sequence at a glance
+
+| Stage | In control | Main job | What you may see |
+| --- | --- | --- | --- |
+| 1. Power | PSU and motherboard | Stable voltages, release CPU from reset | Fans, lights |
+| 2. Firmware | UEFI (or legacy BIOS) | Initialise hardware, POST, find boot device | Logo, setup prompt |
+| 3. Bootloader | Windows Boot Manager, GRUB, systemd-boot | Load the kernel | Menu or spinner |
+| 4. Kernel | Windows or Linux kernel | Memory, processes, devices, filesystems | Spinner, blank screen |
+| 5. Services | Windows services or systemd | Networking, audio, printing, updates | Login may already show |
+| 6. Desktop | Display manager, your session | Authenticate you, launch desktop | Password prompt, files |
+
+Failures look different at each stage. No lights points to power; a frozen logo to firmware or hardware; a working menu followed by a crash to the kernel, drivers, or storage.
+
+## Stage 1: Power — the PSU wakes the machine
+
+A computer that is "off" is rarely powerless. A desktop power supply unit (PSU) plugged into the wall produces standby voltage so the motherboard can listen for the power button or a wake event. Laptops do the same with battery and charging circuitry.
+
+Pressing the button signals the motherboard, which asks the PSU for its main outputs: principally 12, 5, and 3.3 volts of direct current, converted from mains alternating current. Voltage regulators on the motherboard reduce these to roughly one volt for the processor core, at high current.
+
+When voltages are stable, the PSU sends a "power good" signal, the motherboard releases the CPU from reset, and the CPU runs its first instruction from firmware flash memory. Unstable power can cause repeated restarts or failure before anything reaches the screen.
+
+<Callout title="Why fans spin first" tone="blue">
+Fans and lights need only power, not software. Fans spinning with no display means power passed, but firmware initialisation may be failing — for example from badly seated memory.
+</Callout>
+
+## Stage 2: Firmware — UEFI, BIOS, and POST
+
+Firmware is software on a flash chip on the motherboard. It runs before any operating system, so it cannot rely on drivers or files; it brings hardware to a known state, then hands over control.
+
+Older PCs used BIOS, the Basic Input/Output System from the early 1980s: 16-bit, text-only setup, and a small boot sector read from a drive. Modern machines use UEFI, the Unified Extensible Firmware Interface. UEFI runs in 32-bit or 64-bit mode, reads filesystems such as FAT32, offers graphical setup, boots drives over two terabytes, and provides Secure Boot and network booting. People still say "BIOS", but on recent computers that screen is UEFI.
+
+Firmware performs the power-on self-test, or POST: initialising the CPU, checking and training memory, detecting storage, graphics, keyboards, and USB controllers, and applying setup choices such as memory profiles and fan curves. Memory training explains why the first boot with new RAM takes longer. Serious POST failures produce beeps, diagnostic lights, or error codes explained in the motherboard manual.
+
+## Secure Boot: checking who may start
+
+Secure Boot is a chain-of-trust check. Firmware holds keys for trusted signers and verifies a bootloader's digital signature before running it; the bootloader can verify the kernel in turn. This blocks malware from inserting itself into the earliest start-up moments, where it could hide from the operating system.
+
+Windows 11 requires Secure Boot capability, and most Linux distributions ship a signed "shim" bootloader so they start without disabling it. An unsigned bootloader or custom kernel may require enrolling your own key — a deliberate step, not a fault.
+
+<Callout title="Do not disable Secure Boot casually" tone="yellow">
+Turning off Secure Boot and switching to legacy mode removes real protection and can make an existing Windows installation unbootable. Prefer signed bootloaders and check the selected boot entry first.
+</Callout>
+
+## Boot order and booting from USB
+
+After POST, UEFI consults boot entries stored in non-volatile memory: "Windows Boot Manager" on the SSD, a Linux entry from GRUB, or a USB device. Boot order in setup decides which is tried first; failures usually fall through to the next entry.
+
+Installing from USB uses this: write an installer image so the stick includes a UEFI boot application, then raise it in boot order or press a one-time boot-menu key — often F12, F8, Esc, or Del — and select it. Failures usually mean the image was written incorrectly, the formatting is unreadable to firmware, Secure Boot rejected the bootloader, or the stick was never selected. Another USB port, ideally USB 2.0 on older machines, often helps.
+
+## Stage 3: The bootloader — loading the kernel
+
+The bootloader loads the kernel into memory and starts it. Windows Boot Manager reads its Boot Configuration Data and loads the Windows loader, which loads the kernel and essential drivers. On Linux, GRUB can menu between kernels and operating systems; systemd-boot is a simpler alternative. macOS integrates booting with Apple firmware.
+
+Dual-boot menus are the bootloader asking which kernel to load. Boot files live on the EFI System Partition, a small FAT32 partition firmware can read; deleting it can strand a healthy operating system, which is why repair tools rebuild boot entries. The bootloader also passes options, such as the root filesystem or recovery mode.
+
+## Stage 4: Kernel initialisation and drivers
+
+The kernel, the operating system's core, takes over memory, scheduling, interrupts, filesystems, and devices. It probes PCIe and USB, matches devices to drivers, mounts the root filesystem, and starts the first user-space process.
+
+Drivers translate between kernel and hardware: graphics, Wi-Fi, storage, audio. Storage drivers load early because nothing proceeds without them; a bad early driver can stop the boot, hence Windows Safe Mode's minimal driver set and Linux recovery entries. Linux often loads an initramfs — a temporary root filesystem with enough drivers to mount the real, possibly encrypted, root filesystem. Windows does equivalent early work in its loader. Both solve one puzzle: reading the disk before disk software has loaded.
+
+Once running, the system reports much about itself, from network address to browser details — everyday checks like those at meridianparagon.com all depend on these first seconds.
+
+## Stage 5: Services — systemd and Windows services
+
+The init system is the first user-space process. On most Linux distributions, systemd starts services in parallel by dependency: networking, time synchronisation, logging, printing, Bluetooth, and the login display manager. `systemd-analyze` splits boot time by stage, and `systemd-analyze blame` lists slow services.
+
+Windows uses the Service Control Manager similarly: automatic, delayed, and on-demand services. Parallel start-up explains why login appears before Wi-Fi connects — the login screen is a milestone, not the finish line.
+
+## Stage 6: Login and the desktop session
+
+The display manager — Windows sign-in, or GDM, SDDM, or LightDM on Linux — authenticates you by password, PIN, fingerprint, or face. Your profile, per-user services, and startup applications load, and the desktop draws wallpaper, taskbar or dock, and notifications.
+
+Startup applications matter: chat clients, sync tools, and updaters compete for CPU, memory, and disk exactly when you want to work. Reaching login in fifteen seconds can still mean two sluggish minutes afterwards.
+
+## Fast Startup, sleep, hibernate, and shutdown
+
+- **Sleep** keeps your session in RAM at low power; waking is near-instant, but battery drains and power loss loses the session.
+- **Hibernate** writes RAM to disk and powers off; waking restores the session, slower but using no power.
+- **Shutdown** closes everything — except Windows Fast Startup saves the kernel session to disk like a partial hibernate, skipping much driver initialisation next time.
+- **Restart** always does a full shutdown and fresh boot, even with Fast Startup on.
+
+So for a misbehaving Windows machine, restart rather than shut down and power on: only restart guarantees fresh drivers and kernel state. Fast Startup can also leave the Windows filesystem hibernated, which Linux rightly refuses to modify in dual-boot setups.
+
+<Callout title="What a restart can and cannot fix" tone="blue">
+Restarting clears drivers, kernel state, and stuck services. It cannot fix failing hardware, corrupted files, or a wrong boot order — if a problem returns every time, look there instead.
+</Callout>
+
+## Troubleshooting a slow or failing boot
+
+Find the stage where time is lost, then act there.
+
+1. **No power:** check cable, outlet, PSU switch, and charger first.
+2. **Power, no display:** reseat memory and graphics card, confirm the display cable port, and check diagnostic LEDs or beeps against the manual.
+3. **Stuck at logo:** disconnect USB devices, verify boot order, and check firmware detects the drive.
+4. **Menu works, system fails:** use Windows recovery or Safe Mode, or a Linux recovery entry, to repair boot files or remove a bad driver.
+5. **Slow to login:** run `systemd-analyze blame` on Linux; on Windows check Task Manager's Startup tab and Event Viewer. Services waiting on an absent network are common culprits.
+6. **Desktop sluggish for minutes:** trim startup apps, check disk health and free space. An SSD replacing a spinning hard drive is still the biggest upgrade for older machines.
+7. **Slow after an update:** allow one or two restarts to finish update work, then check update history and drivers.
+
+Change one thing at a time and measure. Boot problems feel dramatic but usually sit in a single stage.
+
+## Why so many layers?
+
+Firmware knows hardware, not your operating system. The bootloader finds a kernel but runs no applications. The kernel manages hardware safely while user space decides services, users, and desktop. Each layer can be updated or repaired independently — and layered verification, from Secure Boot to disk encryption to your login, is what makes the machine trustworthy.
+
+Next time you press the power button, watch the relay: lights, logo, menu or spinner, login, desktop. Now you know each runner by name.
+
+## FAQ
+
+### What is the difference between BIOS and UEFI?
+
+BIOS is the legacy 1980s firmware interface; UEFI is its modern replacement, with 64-bit operation, graphical setup, large-drive support, and Secure Boot. "Enter the BIOS" on a modern machine means the UEFI setup screen.
+
+### Why does my computer sit at the logo before starting?
+
+Firmware is initialising or waiting on a device: memory training, a slow USB device, a struggling drive, or network boot tried first. Disconnect peripherals and check boot order.
+
+### Is Fast Startup the same as hibernate?
+
+No. Hibernate saves your whole session including open apps; Fast Startup closes your session and saves only the kernel session. Restart bypasses Fast Startup entirely.
+
+### Can I boot from USB on any computer?
+
+Almost always, if the stick is written correctly, firmware is told to boot it, and Secure Boot accepts its bootloader. Older machines may need legacy options or USB 2.0, and boot-menu keys vary.
+
+### What does GRUB do before Linux starts?
+
+GRUB offers a menu of kernels and systems, loads your choice, passes startup options, and hands over control. Seeing GRUB means firmware succeeded; later failures belong to kernel, drivers, or services.
+
+### How do I find which stage is slow?
+
+On Linux, `systemd-analyze` and `systemd-analyze blame`. On Windows, Task Manager's startup impact and Event Viewer's boot records and service timeouts.
+
+## Further reading
+
+- [UEFI firmware overview — Microsoft Learn](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/uefi-firmware) — how Windows interacts with UEFI at start-up.
+- [UEFI specifications — UEFI Forum](https://uefi.org/specifications) — official modern firmware and Secure Boot specifications.
+- [Secure Boot — Microsoft Learn](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot) — how the chain of trust is implemented.
+- [GRUB — Arch Wiki](https://wiki.archlinux.org/title/GRUB) — detailed bootloader and boot-entry guidance.
+- [MeridianParagon](https://meridianparagon.com) — free browser-based tools for everyday technical tasks.
+
+## Free tools to try
+
+- [User Agent Detector](https://meridianparagon.com/user-agent-detector) — see what your browser reports about your system.
+- [What Is My IP](https://meridianparagon.com/what-is-my-ip) — check your connection's public IP address.
+- [Speed Test](https://meridianparagon.com/speed-test) — measure your connection speed once online.
+- [Website Status Checker](https://meridianparagon.com/website-status-checker) — confirm whether a site is down for everyone.
+- [Unix Timestamp Converter](https://meridianparagon.com/unix-timestamp-converter) — translate timestamps in boot and system logs.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

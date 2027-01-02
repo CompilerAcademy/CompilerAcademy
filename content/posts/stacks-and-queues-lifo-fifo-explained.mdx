@@ -1,0 +1,181 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A stack is last in, first out (LIFO): you push and pop at the same end, like a pile of plates, and it powers function calls, undo, and depth-first search.
+- A queue is first in, first out (FIFO): you enqueue at the back and dequeue from the front, like a line at a bakery, and it powers breadth-first search, printing, and task scheduling.
+- Both restrict access on purpose, making order predictable and operations fast.
+- With the right implementation, push, pop, enqueue, and dequeue are all constant time, O(1). The classic trap is building a queue on a plain array and shifting every element on each dequeue.
+- Variants: a deque works at both ends, a circular buffer reuses fixed space, and a priority queue serves the most important item first.
+
+</Callout>
+
+Press the back button in your browser and you return to the page you visited most recently, not the first page you opened this morning. Wait in line at a coffee shop in Toronto, a train station in Mumbai, or a clinic in Lagos, and the person who arrived first is usually served first. Software uses both ideas constantly. The first is a **stack**, the second is a **queue**, and together they are among the most useful data structures in computer science. Each is basically a list with rules about where you may add and remove items, yet those rules shape how programs call functions, how operating systems schedule work, and how large systems pass messages between services.
+
+## The core idea: restricted access
+
+An array lets you insert, delete, and read anywhere, but nothing stops careless code from removing an item from the middle and breaking an assumption elsewhere. A stack or queue takes the opposite approach: a tiny interface, everything else hidden.
+
+| Structure | Add | Remove | Order of removal | Everyday picture |
+| --- | --- | --- | --- | --- |
+| Stack | Push onto the top | Pop from the top | Newest first (LIFO) | A pile of plates |
+| Queue | Enqueue at the back | Dequeue from the front | Oldest first (FIFO) | A line of people |
+
+Because the order is guaranteed, algorithms built on top can rely on it. A stack signals that the most recent unfinished thing comes next; a queue signals arrival order. The data structure documents the intent.
+
+<Callout title="Restriction is the feature" tone="blue">
+
+Stacks and queues are not weaker lists. Deliberately forbidding random access is what makes their guarantees — order, speed, and clarity — possible.
+
+</Callout>
+
+## Stacks: last in, first out
+
+A stack supports three main operations. **Push** adds an item to the top. **Pop** removes and returns the top item. **Peek** (sometimes called top) returns the top item without removing it. Two helpers, checking whether the stack is empty and asking its size, complete the usual interface.
+
+```python
+stack = []
+stack.append("home")       # push
+stack.append("products")   # push
+stack.append("checkout")   # push
+
+print(stack[-1])   # peek: "checkout"
+print(stack.pop()) # pop: "checkout"
+print(stack.pop()) # pop: "products"
+# "home" is still waiting at the bottom
+```
+
+### The call stack
+
+Every time a program calls a function, the runtime pushes a frame onto the **call stack**: the return address, local variables, and other bookkeeping. When the function returns, its frame is popped and execution resumes in the caller. Recursion is just this mechanism repeated — each recursive call pushes another frame, and the deepest call returns first. That is also why infinite recursion crashes with a stack overflow: frames are pushed forever and never popped, until the reserved stack memory runs out. When you read a stack trace after an error, you are reading this stack from top to bottom, newest call first.
+
+### Undo, navigation, and backtracking
+
+Editors keep an undo stack: each action is pushed, and undo pops the most recent one. A redo stack often sits beside it, receiving whatever undo pops. Browser history works the same way for the back button — the previous page is always the top of the stack. More generally, any problem involving **backtracking** fits a stack: exploring a maze, solving a puzzle, parsing nested brackets or HTML tags, and evaluating expressions.
+
+Expression evaluation is a classic example. To check that brackets are balanced, scan the text, push each opening bracket, and when a closing bracket arrives, pop and confirm it matches. Compilers and calculators use related stack methods, such as the shunting-yard algorithm, to turn expressions like `3 + 4 * 5` into a form that respects operator precedence. In each case, the most recently opened thing must be closed first — pure LIFO.
+
+### Depth-first search
+
+Graph and tree traversal splits into two famous strategies, and the difference is exactly stack versus queue. **Depth-first search (DFS)** uses a stack: push the starting node, then repeatedly pop a node, visit it, and push its unvisited neighbours. Because the newest neighbour is popped next, the search dives deep along one path before backtracking. DFS suits maze solving, checking whether a path exists, topological sorting of build dependencies, and exploring file-system trees. Recursion implements DFS implicitly through the call stack; an explicit stack does the same job without recursion limits.
+
+## Queues: first in, first out
+
+A queue also has three main operations. **Enqueue** adds an item at the back (the rear). **Dequeue** removes and returns the item at the front. **Peek** shows the front item without removing it.
+
+```python
+from collections import deque
+
+queue = deque()
+queue.append("Amina")   # enqueue
+queue.append("Bruno")   # enqueue
+queue.append("Chen")    # enqueue
+
+print(queue.popleft())  # dequeue: "Amina" — first in, first out
+print(queue.popleft())  # dequeue: "Bruno"
+```
+
+### Breadth-first search
+
+**Breadth-first search (BFS)** uses a queue instead of a stack: enqueue the start node, then repeatedly dequeue a node, visit it, and enqueue its unvisited neighbours. Because neighbours wait their turn, BFS explores level by level — all nodes one step away, then two steps, then three. That makes BFS the right tool for shortest paths in unweighted graphs: social-network distance, the fewest moves in a puzzle, or the nearest matching record. The only difference between the two searches is the container, yet the behaviour is completely different. It is a beautiful demonstration of how much a data structure choice matters.
+
+### Print queues, task queues, and message queues
+
+A printer spooler holds documents in order so pages from two jobs never interleave. Web servers queue requests when all workers are busy, and background-job systems — sending email, resizing photos, generating reports — queue tasks so a burst does not overwhelm the system; workers dequeue at a sustainable pace. This buffering is **decoupling**: producers and consumers run at different speeds without losing work. At larger scale, **message queues** between microservices apply the same idea across machines, adding acknowledgement, retries, and backpressure when the queue grows too long.
+
+### Operating system scheduling
+
+An operating system must share the CPU among runnable processes. The simplest policy, first-come, first-served, is a plain queue. Real schedulers are more sophisticated — round-robin scheduling cycles through a queue giving each process a time slice, and multi-level feedback queues promote or demote processes between several queues based on behaviour — but the queue remains the organising idea: who is waiting, and who goes next.
+
+## Implementations: arrays versus linked lists
+
+A stack on an array is ideal: push appends at the end, pop removes from the end, and both are O(1) on average, with occasional resizing. Memory is compact and cache-friendly. A linked-list stack is also O(1) at the head, but carries pointer overhead and poorer cache behaviour, so array-based stacks usually win.
+
+Queues are trickier. Enqueue at the end of an array is fine, but dequeue from the front of a plain array shifts every remaining element — O(n) per operation. A **circular buffer** (ring buffer) fixes this with head and tail indices that wrap around a fixed array, so dequeue just advances the head pointer. A linked list with head and tail pointers is also O(1) at both ends. Standard libraries choose accordingly: Python's `collections.deque`, Java's `ArrayDeque`, and C++'s `std::queue` over `std::deque` all avoid the shifting trap, while JavaScript's `Array.shift()` in a hot loop is that trap in disguise.
+
+| Operation | Stack (array) | Queue (circular buffer / linked list) | Queue (plain array, shifting) |
+| --- | --- | --- | --- |
+| Add (push / enqueue) | O(1) average | O(1) | O(1) average |
+| Remove (pop / dequeue) | O(1) | O(1) | O(n) |
+| Peek | O(1) | O(1) | O(1) |
+| Search for an item | O(n) | O(n) | O(n) |
+
+## Useful variants
+
+A **deque** (double-ended queue, pronounced "deck") adds and removes at both ends in O(1). Use one end and it is a stack; use opposite ends and it is a queue. Deques power sliding-window algorithms that track a moving maximum or minimum, and work-stealing schedulers where idle threads take tasks from the opposite end of a busy thread's deque.
+
+A fixed-size **circular buffer** stores the most recent N items and overwrites the oldest when full. Audio streaming, sensor readings, network buffers, and "last 100 log lines" features use ring buffers because memory is bounded and predictable, with no allocation after startup.
+
+A **priority queue** breaks FIFO deliberately: dequeue returns the highest-priority item regardless of arrival order. Usually built on a binary heap, insertion and removal cost O(log n). Emergency-room triage is the human version; in software, priority queues drive Dijkstra's shortest-path algorithm, event-driven simulation, and scheduling where urgent work must jump the line.
+
+<Callout title="Which one do I need?" tone="yellow">
+
+Ask one question: should the next item be the newest, the oldest, or the most important? Newest means stack, oldest means queue, most important means priority queue. Most design confusion disappears once that is answered honestly.
+
+</Callout>
+
+## Stacks and queues in real systems
+
+Once you know the shapes, you see them everywhere. The browser back button is a stack, with the forward button as a second stack fed by it. Your editor's undo history is a stack, compilers use stacks to parse nested expressions, and every language runtime uses a call stack. On the queue side, keyboard and mouse events wait in an event queue — a frozen application is often one whose event queue is stuck behind a long task — while routers queue packets, spoolers queue documents, and chat and payment systems pass work through message queues so spikes smooth out and failures can retry. The two also combine: a web crawler keeps a queue of URLs to visit in breadth-first order, while each page parser uses a stack to handle nested tags.
+
+## Common mistakes
+
+**Popping or dequeuing from empty.** Check emptiness or handle the exception. In concurrent code another thread may take the last item first, so use the thread-safe operations your library provides.
+
+**Using a shifting array as a queue.** It works with ten items and collapses with a hundred thousand. Use a deque, circular buffer, or linked structure.
+
+**Reaching into the middle.** If you regularly need the third item from the top, the abstraction is wrong; use a list or reconsider the algorithm.
+
+**Unbounded growth.** A queue between a fast producer and slow consumer grows until memory runs out, so production systems set limits and apply backpressure. The mirror problem is recursion depth that grows with input size; convert deep recursion to an explicit stack when depth is unpredictable.
+
+**Confusing the contract and starvation.** A priority queue is not FIFO, and strict priority can starve low-priority work forever. Real schedulers age waiting items so everything eventually runs.
+
+## Frequently asked questions
+
+### What is the difference between a stack and a queue in one sentence?
+
+A stack removes the most recently added item first (LIFO), while a queue removes the oldest added item first (FIFO).
+
+### Is a stack faster than a queue?
+
+Both offer O(1) add and remove with a good implementation. Speed differences in practice come from implementation details, such as cache behaviour, not from the abstract structure.
+
+### Can I implement a queue with an array?
+
+Yes, but use a circular buffer with wrapping head and tail indices. Removing from the front of a plain array shifts every element and costs O(n) each time.
+
+### Why does recursion use a stack?
+
+Each call must remember where to return and what its local variables were, and calls finish in reverse order of starting — exactly LIFO. The runtime stores those frames on the call stack.
+
+### When should I use BFS instead of DFS?
+
+Use BFS (queue) when you need the shortest path in an unweighted graph or level-by-level order. Use DFS (stack) for exhaustive exploration, backtracking, and dependency ordering. BFS typically uses more memory on wide graphs; DFS risks deep recursion.
+
+### What is a deque used for?
+
+A deque adds and removes at both ends in O(1). It implements stacks and queues, powers sliding-window minimum and maximum algorithms, and supports work-stealing schedulers.
+
+### Are message queues the same as the queue data structure?
+
+They are built on the same FIFO idea but add durability, acknowledgements, retries, and distribution across machines. The data structure is the concept; the messaging system is the industrial version.
+
+## Further reading
+
+- [Stack (abstract data type)](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)) — Wikipedia overview of stack operations and uses.
+- [Queue (abstract data type)](https://en.wikipedia.org/wiki/Queue_(abstract_data_type)) — Wikipedia overview of queues and variants.
+- [collections.deque documentation](https://docs.python.org/3/library/collections.html) — Python's double-ended queue, ideal for both structures.
+- [ArrayDeque documentation](https://docs.oracle.com/javase/8/docs/api/java/util/ArrayDeque.html) — Java's resizable-array deque, recommended over the legacy Stack class.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+
+- [Remove Duplicate Lines](https://meridianparagon.com/remove-duplicate-lines) — clean repeated entries from lists, logs, and test data.
+- [Line Sorter](https://meridianparagon.com/line-sorter) — sort lines alphabetically or numerically in one paste.
+- [Find and Replace](https://meridianparagon.com/find-and-replace) — swap text patterns across a whole block at once.
+- [Case Converter](https://meridianparagon.com/case-converter) — convert text between upper, lower, title, and sentence case.
+- [Whitespace Cleaner](https://meridianparagon.com/whitespace-cleaner) — trim extra spaces and blank lines from copied text.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

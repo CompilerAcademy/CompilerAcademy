@@ -1,0 +1,205 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A **heap** is a complete binary tree stored in an array that keeps one promise: every parent is smaller (min-heap) or larger (max-heap) than its children, so the most extreme value always sits at the root.
+- A **priority queue** is the interface — "give me the most important item next" — and a heap is the standard way to implement it, with insert and remove-min/max both in O(log n) time.
+- Because the tree is complete, no pointers are needed: the children of index `i` live at `2i + 1` and `2i + 2`, and its parent lives at `(i - 1) // 2`.
+- Building a heap from an existing list with heapify takes O(n) time, not O(n log n) — one of the neatest results in data structures.
+- Heaps power Dijkstra's algorithm, operating-system scheduling, top-k queries, merging sorted streams, and event-driven simulation.
+
+</Callout>
+
+Imagine an emergency department in Nairobi, Toronto, or Dhaka: patients are triaged, and the most urgent case goes first, not whoever arrived earliest. A delivery app choosing the next order and a maps app choosing the next road to explore need the same thing — a container that always hands back the most important item while new items keep arriving. That container is a **priority queue**, and the structure that makes it fast is the **heap**, found inside operating systems, databases, and routers worldwide.
+
+## Priority queues: the idea, heaps: the implementation
+
+A priority queue is an abstract data type: insert an item with a priority, peek at the highest-priority item, and remove it. Removal order depends on priority, not arrival time, and you never need the full ranking — only the next winner.
+
+A heap is the classic implementation. It is compact (a plain array, no pointers) and fast: O(log n) insert, O(log n) remove-top, O(1) peek. We will mostly discuss the **min-heap**, where the smallest value is served first; a **max-heap** flips every comparison.
+
+## The heap property
+
+A binary heap is a **complete binary tree**: every level is fully filled except possibly the last, which fills from left to right with no gaps. On top of that shape sits one ordering rule, the **heap property**:
+
+- In a min-heap, every parent is less than or equal to its children.
+- In a max-heap, every parent is greater than or equal to its children.
+
+The rule says nothing about siblings or different branches: a heap is only **partially ordered**, deliberately. The heap property alone puts the minimum (or maximum) at the root, ready in O(1); everything else stays loosely arranged until it bubbles toward the top.
+
+| Property | Min-heap | Max-heap |
+| --- | --- | --- |
+| Root holds | Smallest element | Largest element |
+| Parent vs children | Parent ≤ children | Parent ≥ children |
+| Typical use | Next deadline, shortest path, cheapest cost | Top scores, largest files, highest priority |
+| Python `heapq` | Native behaviour | Negate values or use a wrapper |
+
+## Storing a tree in an array
+
+Because the tree is complete and gap-free, it maps perfectly onto an array by reading level by level, left to right. The root is index 0. For any node at index `i`:
+
+- Left child: `2i + 1`
+- Right child: `2i + 2`
+- Parent: `(i - 1) // 2` (integer division)
+
+So the heap `[2, 5, 3, 9, 7, 4]` is a tree with 2 at the root, children 5 and 3, and 9, 7 under 5 while 4 sits under 3. Check the property: 2 ≤ 5 and 2 ≤ 3; 5 ≤ 9 and 5 ≤ 7; 3 ≤ 4. Valid min-heap — even though 3, in the right branch, is smaller than 5 in the left branch. That looseness is fine and expected.
+
+There are no node objects or pointers, and no wasted space: appending extends the array exactly where the next leaf belongs. A heap of n elements is about log₂ n levels deep, so a million elements need only about 20 levels — every operation travels one short root-to-leaf path.
+
+<Callout title="Partial order is the point" tone="blue">
+
+A heap refuses to sort everything because sorting is wasted work when you only need the next best item. Maintaining just enough order — parent before children — is what makes every operation logarithmic instead of linear.
+
+</Callout>
+
+## Insert: bubble up
+
+Inserting into a heap is called **bubble up** (or sift up). Append the new value at the end of the array, then compare it with its parent. If it violates the heap property, swap them and repeat from the new position. The value rises like a bubble until its parent is smaller (in a min-heap) or it reaches the root.
+
+```python
+def bubble_up(heap, i):
+    while i > 0:
+        parent = (i - 1) // 2
+        if heap[i] < heap[parent]:
+            heap[i], heap[parent] = heap[parent], heap[i]
+            i = parent
+        else:
+            break
+```
+
+Each swap moves the element one level up, and there are O(log n) levels, so insertion costs O(log n) comparisons in the worst case — often far fewer, since a typical new element does not rise far.
+
+## Remove the top: bubble down
+
+Removing the minimum is slightly more involved. Save the root value, move the **last** element of the array into the root slot, shrink the array, and then let that displaced element sink: compare it with its children, swap it with the smaller child if it is larger than either, and repeat. This is **bubble down** (sift down).
+
+```python
+def bubble_down(heap, i, size):
+    while True:
+        left, right = 2 * i + 1, 2 * i + 2
+        smallest = i
+        if left < size and heap[left] < heap[smallest]:
+            smallest = left
+        if right < size and heap[right] < heap[smallest]:
+            smallest = right
+        if smallest == i:
+            break
+        heap[i], heap[smallest] = heap[smallest], heap[i]
+        i = smallest
+```
+
+Swapping with the *smaller* child matters: after the swap, the promoted child must be ≤ its new sibling, or the heap property breaks on that side. Removal is also O(log n). Peeking is O(1) — just read index 0.
+
+## Heapify: building a heap in O(n)
+
+Inserting a million existing values one by one costs O(n log n). **Heapify** does better: start from the last parent, index `n // 2 - 1`, and bubble down each node backwards to the root. Leaves need no work, their parents sink at most one level, and only the root can sink the full height.
+
+Total work is therefore **O(n)**: half the nodes are leaves, a quarter sink at most one level, an eighth at most two, and the sum converges to about n. This bottom-up construction is what Python's `heapq.heapify` does.
+
+## Heapsort
+
+Heapify plus repeated removal gives **heapsort**: heapify in O(n), then repeatedly swap the root with the last unsorted element, shrink the heap, and bubble down. Total time is O(n log n) in all cases with O(1) extra space. Quicksort usually beats it in practice (heapsort is cache-unfriendly), but **partial sorting** — heapify, then extract only the 100 smallest of a million — is far cheaper than a full sort and powers top-N database queries.
+
+## Using heaps in Python: heapq
+
+Python's standard library ships `heapq`, a min-heap operating directly on a list:
+
+```python
+import heapq
+
+tasks = []
+heapq.heappush(tasks, (2, "water the plants"))
+heapq.heappush(tasks, (1, "fix production outage"))
+heapq.heappush(tasks, (3, "update the wiki"))
+
+print(heapq.heappop(tasks))  # (1, 'fix production outage')
+print(tasks[0])              # peek: (2, 'water the plants')
+
+numbers = [9, 4, 7, 1, 8]
+heapq.heapify(numbers)       # O(n), in place
+print([heapq.heappop(numbers) for _ in range(3)])  # [1, 4, 7]
+```
+
+Tuples compare element by element, so `(priority, item)` orders by priority first. If priorities tie, Python compares the items, which crashes for unorderable objects; add a counter tiebreaker, `(priority, counter, item)`, which also gives first-in-first-out order among equals. For a max-heap, push negated priorities. `heapq` also offers `nlargest`, `nsmallest`, and `merge`.
+
+## Where priority queues earn their keep
+
+**Dijkstra's algorithm** repeatedly asks which unvisited place is currently closest; a priority queue answers in O(log n), improving it from O(n²) to O((V + E) log V). Routing engines and game pathfinders rely on this.
+
+**Scheduling.** Operating systems pick the next process by priority; so do job queues and triage systems. Timers fit naturally: store future events in a min-heap by wake-up time and the next alarm is always at the root.
+
+**Top-k queries.** For the 10 most-viewed videos, keep a min-heap of size k holding current champions; a candidate enters only if it beats the smallest champion at the root. Memory stays O(k) for a stream of billions. Note the inversion: a *min*-heap finds the *largest* k, because the root is the weakest champion to evict.
+
+**Merging sorted streams** — log files from k servers, database shards — uses a heap with one current element per stream: pop the smallest, push that stream's next, repeat, for O(n log k).
+
+**Event-driven simulation** processes events in time order while new ones are created: pop the earliest event, handle it, push events it generates. Huffman coding (merge the two least frequent symbols) and A* search are further classic uses.
+
+## Heap vs sorted list vs binary search tree
+
+| Need | Heap (priority queue) | Sorted list/array | Balanced BST |
+| --- | --- | --- | --- |
+| Peek at extreme | O(1) | O(1) | O(log n) or O(1) cached |
+| Insert | O(log n) | O(n) shifting | O(log n) |
+| Remove extreme | O(log n) | O(1) at one end | O(log n) |
+| Find arbitrary value | O(n) | O(log n) binary search | O(log n) |
+| Delete arbitrary value | O(n) to locate | O(n) | O(log n) |
+| Iterate in full order | Must extract all: O(n log n) | O(n), natural | O(n) in-order |
+| Memory overhead | None beyond array | None beyond array | Pointer per node |
+
+Choose a heap when you repeatedly need the next extreme and rarely search inside; choose a sorted structure for range queries or arbitrary lookups. A heap plus a hash map from item to index enables O(log n) priority updates (**decrease-key**). Python's `heapq` omits decrease-key; the workaround is lazy deletion — push the improved entry and skip stale ones when popping.
+
+## Common mistakes
+
+- **Assuming the heap is sorted.** Printing a heap's array does not give sorted order; only repeated popping does. The second-smallest element is one of the root's children, but beyond that, positions mean little.
+- **Searching or deleting by value.** A heap offers no fast search. If your design needs frequent arbitrary deletion, add an index map or pick another structure.
+- **Tie-breaking crashes in Python.** Equal priorities fall through to comparing the payload. Always include a counter tiebreaker for non-comparable items.
+- **Mutating priorities in place.** Changing a value inside the heap silently breaks the heap property. Push a new entry and lazily discard the old one instead.
+- **Using a heap for tiny, fixed data.** For a handful of elements, a plain list with `min()` is simpler and often faster; heaps shine as n grows.
+- **Forgetting max-heap negation.** In Python, negating works for numbers; for other types, wrap items in a small class with reversed comparison.
+
+<Callout title="Rule of thumb" tone="yellow">
+
+If your problem says "repeatedly take the smallest/largest, while more items arrive," reach for a heap. If it says "look things up by key" or "list everything in order," reach for a hash map, sorted list, or balanced tree instead.
+
+</Callout>
+
+## FAQ
+
+### Is a heap the same as a priority queue?
+
+No. A priority queue is the interface — insert with priority, remove the most important — while a heap is the most common implementation of that interface. Sorted arrays and balanced trees can also implement priority queues, usually less efficiently for this job.
+
+### Why is heapify O(n) but inserting n items O(n log n)?
+
+Heapify works bottom-up: most nodes are near the leaves and sink only a level or two, so total work sums to a constant multiple of n. Inserting one by one sends each new element up from a leaf, and later insertions travel through a taller tree, adding the logarithmic factor.
+
+### Can a heap find the median quickly?
+
+A single heap cannot, but two heaps can: a max-heap holding the lower half and a min-heap holding the upper half, kept balanced in size. The median is then at one or both roots, with O(log n) inserts. This "median maintenance" trick appears in streaming analytics and interview problems alike.
+
+### What is a d-ary heap, and why use one?
+
+A d-ary heap gives each node d children instead of two. Wider heaps are shallower, so removals bubble down fewer levels (though each level compares more children), while inserts bubble up faster. With d = 4, heaps often run faster in practice thanks to better cache behaviour; some shortest-path implementations use them.
+
+### Does the heap property guarantee the second element is second-smallest?
+
+No. The second-smallest must be a child of the root, but the array's index 1 is not necessarily smaller than index 2, and deeper elements are only constrained relative to their own ancestors. Only the root's position is fully guaranteed.
+
+## Further reading
+
+- [Heap (data structure) — Wikipedia](https://en.wikipedia.org/wiki/Heap_(data_structure))
+- [Priority queue — Wikipedia](https://en.wikipedia.org/wiki/Priority_queue)
+- [Python heapq documentation](https://docs.python.org/3/library/heapq.html)
+- [Dijkstra's algorithm — Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)
+- Explore free browser-based utilities at [MeridianParagon](https://meridianparagon.com), the home of MeridianParagon free online tools.
+
+## Free tools to try
+- [Cron Expression Generator](https://meridianparagon.com/cron-expression-generator) — Build a valid cron schedule visually instead of memorising field syntax.
+- [Cron Expression Explainer](https://meridianparagon.com/cron-expression-explainer) — Paste a cron expression and read what it actually means in plain language.
+- [Unix Timestamp Converter](https://meridianparagon.com/unix-timestamp-converter) — Convert epoch seconds to human-readable dates and back, instantly.
+- [Fake Data Generator](https://meridianparagon.com/fake-data-generator) — Generate realistic names, emails, and records for testing your code.
+- [Gitignore Generator](https://meridianparagon.com/gitignore-generator) — Create a ready-made .gitignore for your language or framework.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

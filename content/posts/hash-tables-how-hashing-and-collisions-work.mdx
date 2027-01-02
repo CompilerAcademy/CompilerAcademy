@@ -1,0 +1,192 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- A hash table stores key-value pairs by turning each key into a number, called a hash, and using that number to choose a bucket in an array.
+- A good hash function is fast, deterministic, and spreads keys evenly, so most buckets hold very few entries.
+- Collisions are unavoidable when two keys land in the same bucket; chaining and open addressing are the two classic ways to resolve them.
+- The load factor — entries divided by buckets — controls performance, and tables resize and rehash when it grows too high.
+- Average lookup, insert, and delete are O(1), but a poor hash or an attacker who forces collisions can degrade a table toward O(n).
+
+</Callout>
+
+Every time you look up a word in a Python dictionary, check whether a username is taken, count word frequencies, or let a browser cache remember a page, a hash table is probably doing the work. It answers a simple question astonishingly fast: given a key, what value goes with it? Whether the key is a string, a number, or an object, a well-built hash table usually finds the answer in roughly constant time, whether it holds ten entries or ten million.
+
+## The key-value idea
+
+An array finds the item at index 42 instantly, but only if you already know the index. A linked list can search by value, but may walk through every node. A hash table removes the need to know the position in advance: it computes the position from the key itself.
+
+Think of a coat check at a theatre in London or a warehouse in São Paulo. Instead of searching every shelf, the attendant applies a rule to your ticket number and walks straight to the right shelf. A hash table does the same with mathematics. The key — say `"alice"` — is fed to a **hash function**, which returns a large integer. That integer is reduced to a valid array index, often with modulo, and the pair is stored in that slot, called a **bucket**.
+
+```text
+index = hash(key) % number_of_buckets
+
+hash("alice") -> bucket 5
+hash("bob")   -> bucket 2
+hash("carol") -> bucket 5   (collision with alice)
+```
+
+Lookup repeats the calculation: hash `"alice"` again, go directly to bucket 5, and check the entries there. No scanning of unrelated data is needed. Everything else in this article is about making this reliable when keys do not cooperate.
+
+## Hash functions: turning keys into numbers
+
+A hash function maps keys of any type to integers. For strings, a common approach combines each character with a multiplier so order matters: `"ab"` and `"ba"` should usually hash differently.
+
+```python
+def simple_hash(text):
+    h = 0
+    for ch in text:
+        h = h * 31 + ord(ch)
+    return h
+```
+
+Real implementations are more carefully designed — Python uses a SipHash variant for strings, Java's `String.hashCode()` uses a polynomial with multiplier 31, and Rust's default hasher is SipHash-based. Whatever the recipe, a good hash function has four properties. It is **deterministic**: the same key always yields the same hash during a run, or lookups go to the wrong bucket. It is **fast**, because it runs on every operation; a cryptographic hash such as SHA-256 is usually overkill. It **spreads keys evenly** across buckets, so none becomes a bottleneck. And it is sensitive to small changes, so `"user1"`, `"user2"`, and `"user3"` do not cluster together.
+
+<Callout title="Hashing is not encryption" tone="blue">
+A hash-table hash is designed for speed and spread, not secrecy. Password storage needs a deliberately slow, salted function such as bcrypt or Argon2, while a hash table needs the opposite: something quick that distributes keys well.
+</Callout>
+
+Equal keys must hash equally. If two objects compare equal but hash differently, the table may store them in different buckets and fail to find one when searching with the other. That is why mutable objects such as Python lists are unhashable: their contents, and therefore a sensible hash, could change after insertion.
+
+## Buckets and collisions
+
+Ideally each bucket holds at most one entry, but that cannot be guaranteed. There are far more possible keys than buckets, so different keys must sometimes share one. That event is a **collision**, and handling collisions gracefully is the central design problem of hash tables.
+
+Collisions are not rare. Even with a perfect hash function and a half-empty table, birthday-paradox mathematics says they appear surprisingly early. A good table assumes collisions will happen and keeps their cost small, using one of two classic strategies: **chaining** or **open addressing**.
+
+## Strategy one: chaining
+
+In chaining, each bucket holds a small collection — traditionally a linked list — of entries that hashed there. Inserting `"carol"` into bucket 5 appends her entry next to `"alice"`. Lookup hashes to the bucket, then walks the short list comparing keys.
+
+```text
+bucket 1: "dave" -> 4
+bucket 2: "bob" -> 7
+bucket 5: "alice" -> 9 -> "carol" -> 3
+bucket 7: "erin" -> 1
+```
+
+Chaining is simple, deletion is easy (unlink the node), and performance degrades gracefully as the table fills. Its costs are pointer memory and poorer cache behaviour, because following a list jumps around in memory. Modern designs soften this: Java's `HashMap` converts a long chain into a balanced tree beyond a threshold, capping bucket searches at logarithmic time.
+
+## Strategy two: open addressing
+
+Open addressing keeps every entry inside the array itself. When a key's home bucket is occupied, the table probes other buckets until it finds an empty slot or the key. Lookup follows the same probe sequence, stopping at the key or an empty bucket — because if the key had been inserted, it would lie along that path.
+
+- **Linear probing** checks `index, index+1, index+2, ...`. It is cache-friendly, but suffers from **primary clustering**: long runs of occupied buckets form and attract more entries.
+- **Quadratic probing** jumps by growing squares: `index+1, index+4, index+9, ...`, reducing primary clustering.
+- **Double hashing** uses a second hash function to choose each key's step size, spreading entries best but touching memory less predictably.
+
+```python
+def find_slot(table, key):
+    index = hash(key) % len(table)
+    step = 1 + (second_hash(key) % (len(table) - 1))
+    while table[index] is not None and table[index].key != key:
+        index = (index + step) % len(table)
+    return index
+```
+
+Deletion is trickier: emptying a slot would break probe chains for keys placed beyond it, so tables mark deleted slots with a **tombstone** that lookups skip but insertions may reuse. Tombstones accumulate over time, one reason tables periodically rebuild.
+
+Open addressing usually wins on memory and cache performance, which is why Python's `dict` and `set` use variants of it. Chaining remains popular where simplicity, easy deletion, or very high load factors matter.
+
+| Aspect | Chaining | Open addressing |
+| --- | --- | --- |
+| Storage | Array plus per-bucket lists | Entries inside the array |
+| Extra memory | Pointers per entry | Little beyond the array |
+| Cache behaviour | Pointer chasing, scattered | Compact, cache-friendly |
+| Deletion | Simple unlink | Needs tombstones |
+| High load factor | Degrades gradually | Probes lengthen sharply |
+| Typical users | Java HashMap | Python dict, Rust hashbrown |
+
+## Load factor, resizing, and rehashing
+
+The **load factor** is entries divided by buckets: 70 entries in 100 buckets gives 0.7. It is the best predictor of performance. With chaining, average chain length equals the load factor. With open addressing, probe lengths grow steeply as the load factor approaches 1, because almost every probe hits an occupied slot.
+
+Tables therefore **resize** past a threshold — commonly 0.7 to 0.75 for open addressing, sometimes above 1 for chaining. Resizing allocates a larger array, often double the size, and reinserts every entry, recomputing bucket indices because the modulo changed. This is **rehashing**.
+
+Rehashing touches every entry, but happens rarely and at least doubles capacity each time, so average insertion cost stays constant: **amortised** O(1). Most inserts are cheap; an occasional one pays for growth. Tables may also shrink after many deletions, using separate thresholds to avoid resizing up and down repeatedly near a boundary.
+
+<Callout title="Why not start huge?" tone="yellow">
+A giant table wastes memory and can hurt cache performance, since entries scatter across a vast array. Resizing matches capacity to contents. If you know the final size in advance, presizing avoids repeated rehashing and is worthwhile.
+</Callout>
+
+## Average case versus worst case
+
+With a hash function that spreads keys roughly uniformly, the expected number of probes or chain steps is a small constant. Lookup, insert, and delete are **average-case O(1)** — the performance programmers rely on daily.
+
+The worst case differs. If many keys hash to one bucket, that bucket becomes a list of length n and operations degrade to **O(n)**. Causes include a poor hash function, patterned keys (such as integers that are all multiples of the table size under a plain modulo), or deliberate attack. Hash tables do not guarantee O(1); they make it overwhelmingly likely when designed and used well. Prime table sizes or bit-mixing the hash before masking it to the array size help with patterned keys, and modern runtimes do this scrambling for you.
+
+## Hash denial of service and randomised hashing
+
+In 2011, researchers showed many web frameworks were vulnerable to **hash flooding**, or hash DoS. An attacker who knows the hash function can craft thousands of fields whose keys all collide. Each insertion scans a growing chain, so one request burns enormous CPU — quadratic behaviour from linear input. PHP, Python, Ruby, and Java were among those affected.
+
+The standard defence is **randomised hashing**: the hash function mixes in a secret random seed chosen at process start, so attackers cannot predict which keys collide. Python enables hash randomisation for strings and bytes by default. SipHash, used by Python and Rust, was designed to be fast while resisting such attacks when keyed with a secret.
+
+A side effect is that hash values and set iteration order can differ between runs. Code depending on fixed order, or storing hash values in a database, will break — a fair trade for closing a serious hole. Never use a built-in `hash()` for persistent storage or security decisions.
+
+## Where hash tables are used
+
+Language runtimes implement dictionaries, objects, and symbol tables with hash tables; variable and attribute lookup ride on them. Caches and memoisation find stored results by key. Databases use hash indexes for exact-match lookups and hash joins to combine tables. Compilers keep symbol tables in them. Deduplication systems store hashes of files or blocks to detect repeats, and sets answer membership questions in data pipelines, spell checkers, and routers tracking connections.
+
+## Hash table versus tree versus array
+
+Hash tables offer no ordering: keys emerge in bucket order, effectively arbitrary unless insertion order is tracked separately, as Python dictionaries do. For sorted keys, range queries, or smallest and largest elements, a balanced search tree is better at O(log n) per operation. Arrays win when keys are dense integers in a known range, since direct indexing needs no hashing and is perfectly cache-friendly.
+
+| Need | Hash table | Balanced tree | Array |
+| --- | --- | --- | --- |
+| Lookup by key | O(1) average | O(log n) | O(1) by index |
+| Sorted order | No | Yes | By index only |
+| Range queries | No | Yes | Scanning |
+| Worst case | O(n) if attacked | O(log n) guaranteed | O(1) |
+| Key types | Any hashable type | Any comparable type | Integer indices |
+
+Rule of thumb: default to a hash table for key-value storage, use a tree when order matters, and an array when keys are already small integers.
+
+## Practical tips
+
+Use immutable, hashable keys, and implement hashing and equality consistently for custom key objects. Presize large tables when the count is known. For a handful of entries, a linear scan may beat a hash table. Avoid modifying a table while iterating over it, since resizing invalidates positions. Finally, treat hash values as an implementation detail: do not persist them or use them as identifiers. For integrity checks use a cryptographic hash; for unique identifiers, use a UUID.
+
+## Frequently asked questions
+
+### Why is lookup O(1) on average but not guaranteed?
+
+Performance depends on how evenly keys spread. With a good hash and sensible load factor, each bucket holds a constant number of entries on average. If many keys collide in one bucket, it must be searched linearly, giving O(n) worst-case behaviour.
+
+### Can collisions be avoided completely?
+
+No. There are more possible keys than buckets, so collisions must occur sometimes. Good design keeps their cost tiny through chaining or open addressing and a reasonable load factor.
+
+### What load factor should a table use?
+
+Open-addressing tables usually resize around 0.7 to 0.75. Chaining tables can exceed 1.0, though longer chains slow lookups. Lower load factors trade memory for speed.
+
+### Why are lists unhashable in Python?
+
+Lists are mutable. If a list key changed after insertion, its hash would change and the table could not find it. Immutable types such as strings, numbers, and tuples of immutables are hashable instead.
+
+### Is a hash function the same as encryption or a password hash?
+
+No. Hash-table hashes are fast and only choose a bucket. Encryption is reversible with a key by design, and password hashing must be slow and salted, using bcrypt or Argon2.
+
+### Why does set order sometimes change between runs?
+
+Randomised hashing gives each process a secret seed, so keys land in different buckets. Python dictionaries preserve insertion order regardless, but sets promise no order.
+
+## Further reading
+
+- [Hash table](https://en.wikipedia.org/wiki/Hash_table) — designs and trade-offs in depth.
+- [Python data structures tutorial](https://docs.python.org/3/tutorial/datastructures.html) — dictionaries in practice.
+- [Java HashMap documentation](https://docs.oracle.com/javase/8/docs/api/java/util/HashMap.html) — chaining with treeified buckets.
+- [SipHash](https://en.wikipedia.org/wiki/SipHash) — the keyed hash resisting hash flooding.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+
+- [SHA Hash Generator](https://meridianparagon.com/sha-hash-generator) — generate SHA hashes to verify data integrity.
+- [Bcrypt Generator](https://meridianparagon.com/bcrypt-generator) — create bcrypt password hashes for testing.
+- [HMAC Generator](https://meridianparagon.com/hmac-generator) — compute keyed HMAC digests for messages.
+- [UUID Generator](https://meridianparagon.com/uuid-generator) — create unique identifiers for projects and tests.
+- [Password Strength Checker](https://meridianparagon.com/password-strength-checker) — check how strong a password really is.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*

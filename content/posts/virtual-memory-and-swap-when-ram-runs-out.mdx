@@ -1,0 +1,151 @@
+import { Callout } from '@/components/Callout';
+
+<Callout title="Key takeaways" tone="green">
+
+- Virtual memory gives every program its own private address space, so programs can use more memory than physical RAM and cannot overwrite each other.
+- Memory is divided into pages, tracked in page tables, and translated quickly through a hardware cache called the TLB.
+- Touching a page that is not in RAM causes a page fault; the system loads it, sometimes from swap on disk.
+- Swap prevents crashes but is far slower than RAM; constant swapping, called thrashing, makes a machine crawl.
+- Modern systems compress memory first, keep swap as a safety net, and kill a process only as a last resort.
+
+</Callout>
+
+Open dozens of browser tabs in Berlin, edit a spreadsheet in Nairobi, join a video call from São Paulo, and keep an editor, chat app, and music player running. Your laptop may have 16 gigabytes of RAM, yet the programs seem to claim far more — and everything works. Then one day it stutters, freezes, and an app disappears. Both come from virtual memory and its overflow area, swap. This article explains how they work, from address spaces and page faults to compression, thrashing, SSD wear, and the out-of-memory killer.
+
+## Why programs do not see real RAM
+
+Early computers ran one program at a time, owning the whole machine. Sharing broke that: programs using the same addresses would overwrite each other, and a buggy program could corrupt the operating system.
+
+Virtual memory gives each process its own private **address space** of virtual addresses starting near zero across a huge range. These are not locations in RAM, but names that hardware and the operating system translate into real physical locations — or into the knowledge that the data is not in RAM right now.
+
+That indirection buys four things. **Isolation:** process A cannot even name process B's memory, so it cannot read or corrupt it, and the kernel is protected the same way. **Relocation:** a program can be loaded anywhere in RAM, or moved, without changing its own view. **Sharing:** two processes can map the same physical pages, such as shared library code, at their own virtual addresses. **Overcommit:** total virtual memory promised can exceed physical RAM, because not every promised page is in use at once. That is why your system can appear to use more memory than it has — and why it occasionally has to say no.
+
+<Callout title="Virtual is not fake" tone="blue">
+"Virtual" does not mean imaginary. The data is real; only the addresses are translated, like a contact name in your phone that resolves to a number which can change without you noticing.
+</Callout>
+
+## Pages, page tables, and the TLB
+
+Translation happens in fixed-size chunks called **pages**, usually 4 kilobytes, with larger "huge pages" available for databases and virtual machines. Physical RAM is divided into matching slots called frames. At any moment a virtual page may live in a frame, live on disk in swap, be a file-backed page that can be re-read from its file, or not exist at all because the program reserved space it never touched.
+
+The map is stored in a **page table** per process. When the CPU accesses memory, a hardware memory management unit (MMU) looks up the entry for that page. It records where the page is, whether it is present in RAM, and its permissions: readable, writable, executable, or kernel-only. Those bits are why writing to read-only code crashes a program, and why non-executable data pages work as a security feature.
+
+Looking up page tables in RAM for every access would be too slow, so the CPU caches recent translations in the **translation lookaside buffer (TLB)**. Programs working repeatedly in one region — locality — hit the TLB almost always. Random access across huge data sets causes TLB misses, one reason huge pages matter. On process switches, stale translations are prevented via address-space identifiers or flushing.
+
+| Concept | What it is | Why it matters |
+| --- | --- | --- |
+| Address space | A process's private virtual addresses | Isolation between programs |
+| Page | Usually 4 KB of virtual memory | Unit of translation and swapping |
+| Frame | A slot in physical RAM | Where a present page lives |
+| Page table | Map from pages to frames and permissions | Location, presence, access rights |
+| TLB | Hardware cache of translations | Makes translation fast |
+| Page fault | Interruption when a page is not present | Lets the OS load or reject it |
+
+## Page faults and demand paging
+
+A **page fault** sounds like an error, but most are routine. When a process touches a page marked "not present," the CPU pauses the instruction and hands control to the operating system. Perhaps the program just allocated memory and this is the first touch, so it receives a clean zero-filled frame. Perhaps the page belongs to a memory-mapped file, so that part of the file is read from disk. Perhaps the page was evicted to swap and must be read back. Or the address is simply invalid — a null pointer — and the process is terminated with a segmentation fault or access violation.
+
+This lazy loading is **demand paging**: pages load only when demanded, not at start. A large application may map hundreds of megabytes, yet only pages actually used occupy RAM. It also explains "free" RAM: idle RAM serves as an instantly reclaimable file cache, so healthy systems show little truly free memory. What matters is whether new demands can be met without frantic swapping.
+
+## Swap: overflow storage on disk
+
+When RAM fills, the system must make room. Clean file-backed pages can simply be dropped and re-read later. Dirty anonymous pages — heap data and stacks that exist nowhere on disk — cannot. To evict them, the system writes them to reserved storage: **swap space** on Linux, dynamic swap files on macOS, or the **pagefile** (pagefile.sys) on Windows. When the program touches such a page again, a page fault reads it back, possibly evicting something else.
+
+Swap is a safety net against temporary spikes, a parking place for genuinely idle pages so RAM serves active work, and, on some Linux setups, the place RAM contents are saved for hibernation. The catch is speed: RAM answers in tens of nanoseconds, a fast NVMe SSD in tens of microseconds — roughly a thousand times slower — and a spinning disk slower still. Occasional swap activity is harmless and even smart. Constant swap traffic means the working set, the pages active programs keep touching, no longer fits in RAM.
+
+<Callout title="Swap is a safety net, not extra RAM" tone="yellow">
+Adding swap prevents crashes; it does not make a memory-starved machine fast. Heavy daily swapping means close work, reduce the workload, or add RAM. More swap only gives the slowdown more room.
+</Callout>
+
+## Thrashing
+
+**Thrashing** is the state where the system spends most of its time moving pages between RAM and swap and little time on useful work. Each program faults, waits for a page, runs briefly, then faults on a page evicted to make room for the previous one. The disk stays busy, CPU use looks deceptively low because processes are blocked, and the machine feels frozen while technically alive.
+
+Thrashing arrives gradually — one more tab, virtual machine, or dataset — until combined working sets exceed RAM, with no single app guilty. Evicting least-recently-used pages fails when everything is active. The exit is shrinking the working set: close applications, cut tabs, pause virtual machines, or restart a leaking process.
+
+## Memory compression: the modern middle layer
+
+Between RAM and disk, modern systems added **memory compression**. Instead of writing an evicted page to disk, the system compresses it into a reserved pool of RAM. Pages often compress to a third or half their size, and decompression is far faster than an SSD read, at some CPU cost.
+
+| Platform | Compression | Swap |
+| --- | --- | --- |
+| Windows | Memory compression, automatic | pagefile.sys, usually system-managed |
+| macOS | Compressed memory pool in Activity Monitor | Dynamic swap files, created as needed |
+| Linux | zswap cache, or zram compressed RAM device | Swap partition or file, administrator-sized |
+
+On Linux, **zswap** keeps pages heading to swap compressed in RAM, writing through only when its pool fills. **zram** creates a compressed RAM disk used as swap itself. Android and ChromeOS rely heavily on zram; on Windows and macOS compression is simply on. Small utilities live at meridianparagon.com, but memory policy is best left to the operating system. Heavy disk swapping despite compression signals RAM is genuinely insufficient.
+
+## SSD wear, and how much swap you need
+
+Does swap wear out an SSD, whose flash cells tolerate finite writes? Normally swap writes are a small share of total writes, wear is spread across cells, and endurance is rated in hundreds of terabytes. A few gigabytes a day barely matters, and compression reduces writes further. Do not disable swap to "protect" an SSD; running out of memory is worse.
+
+The old rule — swap equals twice RAM — dates from when RAM was measured in megabytes. Today, purpose decides:
+
+- **Desktop or laptop, no hibernation:** a few gigabytes up to roughly RAM size is plenty. Let Windows and macOS manage it.
+- **Linux with hibernation:** at least RAM size, so the hibernation image fits.
+- **Servers:** a deliberate policy choice — small swap to survive spikes, or none so overload fails fast. Either way, monitor it.
+- **Very large RAM:** swap need not scale linearly; a 64 GB workstation rarely needs 128 GB of swap.
+
+Put swap on fast storage, never a network drive, and on Linux prioritise faster devices so they fill first.
+
+<Callout title="Check pressure, not just usage" tone="blue">
+Some gigabytes of swap used is not automatically a problem; they may be cold pages parked correctly. Watch swap-in and swap-out rates during slowdowns. Constant traffic means pressure; a static figure means the system is coping.
+</Callout>
+
+## The OOM killer: last resort
+
+If RAM and swap are exhausted and memory is still demanded, something must give. Linux uses the **OOM killer**, which scores processes roughly by footprint and importance and terminates one to free space. Windows and macOS warn, refuse allocations, or close background apps, but the arithmetic is identical: promises exceeded resources.
+
+Overcommit explains why this strikes after requests initially succeeded: Linux grants memory optimistically, betting programs will not touch every reserved page. When the bet fails, failure surfaces at page-fault time. Regular OOM kills mean the workload needs more RAM or less appetite; the logs name the victim.
+
+## Practical tips
+
+Watch the biggest consumers in Task Manager, Activity Monitor, or Linux tools like `free` and `vmstat`. Restart leaking applications, treat browser tabs as real memory, let the system manage pagefile and compression, and enable zswap or zram on Linux if needed. When a machine swaps heavily daily, believe it: RAM is often the cheapest performance available.
+
+Virtual memory is a contract: programs get a vast, private space, and the system may move the furniture when it must. Understand its clauses — swap, compression, faults, the OOM killer — and you will know what to do when your machine crawls.
+
+## FAQ
+
+### Is swap the same as virtual memory?
+
+No. Virtual memory is the whole system of private address spaces, translation, and protection. Swap is one storage area for evicted pages. A machine can run with little swap, but removing it entirely removes the safety net.
+
+### Why is swap used when RAM looks free?
+
+"Free" RAM is mostly cache, and the system parks cold pages in swap so RAM serves active work. Some swap usage with no ongoing traffic is normal and healthy.
+
+### Should I disable swap or the pagefile to speed things up?
+
+Almost never. Disabling swap adds no RAM; it removes the overflow preventing crashes, and some programs fail when allocations cannot be backed. Heavy swapping means reduce load or add RAM.
+
+### What is the difference between zswap and zram?
+
+Zswap is a compressed RAM cache in front of a real swap device; overflow writes to disk. Zram is a compressed RAM block device used as swap itself, optionally with disk swap behind it.
+
+### Does swap damage an SSD?
+
+Normal swap writes are far below modern endurance ratings, and compression reduces them further. Constant thrashing writes a lot, but that signals a RAM shortage to fix.
+
+### What does the OOM killer choose?
+
+On Linux it scores processes mainly by memory use, adjusted to protect important services, and kills a high scorer. The kernel log records the victim and memory state.
+
+## Further reading
+
+- [Introduction to the page file](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-page-file) — Microsoft Learn on pagefile.sys.
+- [zswap documentation](https://docs.kernel.org/admin-guide/mm/zswap.html) — the Linux compressed swap cache.
+- [zram documentation](https://docs.kernel.org/admin-guide/blockdev/zram.html) — compressed RAM block devices.
+- [View memory usage in Activity Monitor](https://support.apple.com/guide/activity-monitor/view-memory-usage-actmntr1004/mac) — Apple Support on memory pressure.
+- [MeridianParagon](https://meridianparagon.com) — free online tools for everyday computing.
+
+## Free tools to try
+
+- [Binary Hex Text Converter](https://meridianparagon.com/binary-hex-text-converter) — convert between binary, hexadecimal, and text.
+- [Chmod Calculator](https://meridianparagon.com/chmod-calculator) — work out Unix permission numbers quickly.
+- [Cron Expression Generator](https://meridianparagon.com/cron-expression-generator) — build scheduled-task expressions without guessing syntax.
+- [SHA Hash Generator](https://meridianparagon.com/sha-hash-generator) — generate SHA hashes to verify data integrity.
+- [UUID Generator](https://meridianparagon.com/uuid-generator) — create unique identifiers for projects and tests.
+
+*Written by the Compiler Academy team.*
+
+*This article is for general education. Always check official documentation for decisions that affect your systems or data.*
